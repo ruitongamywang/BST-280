@@ -136,11 +136,14 @@ summary(as.vector(abs(rbA - lcpm_rb)))    # is 2.7 a rare outlier or typical?
 
 ```
 
-
-
-**run PCA**
+#### 1.1. run PCA
 
 ```{r}
+
+## Colors (shared with the heatmap)
+col_time <- c("0hr" = "#B8D8B0", "12hr" = "#8FD07A", "24hr" = "#5B9E3B", "48hr" = "#2F6A1F")
+col_exp  <- c(exp6 = "#C8A2C8", exp8 = "#8E97C9", exp9 = "#5E4E6E")
+shp_trt  <- c(DMSO = 16, T4 = 17, T10 = 15)   # circle, triangle, square
 
 ## PCA: raw vs batch-corrected
 run_pca <- function(mat) {
@@ -152,8 +155,11 @@ pca_raw <- run_pca(lcpm)
 pca_rb  <- run_pca(lcpm_rb)
 
 plot_pca <- function(pca, color, title) {
+  pal <- if (color == "time") col_time else col_exp
   ggplot(pca$scores, aes(PC1, PC2, color = .data[[color]], shape = treatment)) +
-    geom_point(size = 2.5, alpha = 0.85) +
+    geom_point(size = 2.8, alpha = 0.9) +
+    scale_color_manual(values = pal) +
+    scale_shape_manual(values = shp_trt) +
     labs(title = title,
          x = paste0("PC1 (", pca$varexp[1], "%)"),
          y = paste0("PC2 (", pca$varexp[2], "%)")) +
@@ -161,18 +167,72 @@ plot_pca <- function(pca, color, title) {
 }
 
 # color by time
-p_time <- plot_pca(pca_raw, "time", "Raw: by time") +
-          plot_pca(pca_rb,  "time", "Batch-corrected: by time")
+p_time <- (plot_pca(pca_raw, "time", "Raw: by time") +
+           plot_pca(pca_rb,  "time", "Batch-corrected: by time")) +
+          plot_layout(guides = "collect")
 # color by experiment (batch)
-p_batch <- plot_pca(pca_raw, "experiment", "Raw: by experiment") +
-           plot_pca(pca_rb,  "experiment", "Batch-corrected: by experiment")
+p_batch <- (plot_pca(pca_raw, "experiment", "Raw: by experiment") +
+            plot_pca(pca_rb,  "experiment", "Batch-corrected: by experiment")) +
+           plot_layout(guides = "collect")
 p_time; p_batch
-
 
 ggsave(here("02_figures", "PCA_by_time.png"),  p_time,  width = 11, height = 4.5)
 ggsave(here("02_figures", "PCA_by_batch.png"), p_batch, width = 11, height = 4.5)
 
 ```
+
+#### 1.2. get the numbers
+
+
+```{r}
+
+## batch check: how much of each PC is explained by experiment, time, treatment
+r2 <- function(pc, var, scores) summary(lm(scores[[pc]] ~ scores[[var]]))$r.squared
+
+batch_tab <- do.call(rbind, lapply(1:5, function(i) {
+  pc <- paste0("PC", i)
+  data.frame(
+    PC             = pc,
+    varexp_raw     = pca_raw$varexp[i],
+    varexp_corr    = pca_rb$varexp[i],
+    R2_batch_raw   = r2(pc, "experiment", pca_raw$scores),
+    R2_batch_corr  = r2(pc, "experiment", pca_rb$scores),
+    R2_time_raw    = r2(pc, "time",       pca_raw$scores),
+    R2_time_corr   = r2(pc, "time",       pca_rb$scores),
+    R2_trt_raw     = r2(pc, "treatment",  pca_raw$scores),
+    R2_trt_corr    = r2(pc, "treatment",  pca_rb$scores))
+}))
+batch_tab[, -1] <- round(batch_tab[, -1], 2)
+batch_tab
+
+dir.create(here("03_results"), showWarnings = FALSE)
+write.csv(batch_tab, here("03_results", "batch_check_R2.csv"), row.names = FALSE)
+
+```
+
+
+#### 1.3. what drives PC1 and PC2: gene loadings (batch-corrected)
+
+```{r}
+
+p_rb <- prcomp(t(lcpm_rb), center = TRUE, scale. = FALSE)
+load <- p_rb$rotation[, 1:2]
+
+top_pc1 <- head(load[order(-abs(load[, "PC1"])), ], 15)
+top_pc2 <- head(load[order(-abs(load[, "PC2"])), ], 15)
+round(top_pc1, 3)
+round(top_pc2, 3)
+
+## Do PC2's top genes match the authors' inhibitor-vs-control DE genes?
+e3 <- new.env()
+load(file.path(young, "rdata", "dge.rdata"), envir = e3)
+dge <- e3[[ls(e3)[1]]]
+top_dge <- head(dge$RV[order(-abs(dge$logFC.48hr))], 50)   # 50 strongest at 48 hr
+top50_pc2 <- head(rownames(load)[order(-abs(load[, "PC2"]))], 50)
+length(intersect(top50_pc2, top_dge))                       # overlap out of 50
+
+```
+
 
 ## 2. heatmap
 
@@ -187,33 +247,10 @@ ann <- meta[, c("treatment", "time", "experiment")]
 rownames(ann) <- meta$sample
 ord <- order(meta$treatment, meta$time, meta$experiment)
 
-pheatmap(mat[, ord], annotation_col = ann[ord, ],
-         cluster_cols = FALSE, show_rownames = FALSE, show_colnames = FALSE,
-         color = colorRampPalette(c("navy", "white", "firebrick"))(100),
-         breaks = seq(-3, 3, length.out = 101),
-         main = "Top 500 variable genes (raw log2CPM, row-centered)",
-         filename = here("02_figures", "heatmap_top500.png"), width = 8, height = 9)
 
 ```
 
 
-```{r}
-
-## Batch check: how much of each PC is explained by experiment vs time
-r2 <- function(pc, var, scores) summary(lm(scores[[pc]] ~ scores[[var]]))$r.squared
-batch_tab <- do.call(rbind, lapply(paste0("PC", 1:5), function(pc) data.frame(
-  PC = pc,
-  varexp_raw     = pca_raw$varexp[as.integer(sub("PC", "", pc))],
-  R2_batch_raw   = r2(pc, "experiment", pca_raw$scores),
-  R2_batch_corr  = r2(pc, "experiment", pca_rb$scores),
-  R2_time_raw    = r2(pc, "time", pca_raw$scores),
-  R2_time_corr   = r2(pc, "time", pca_rb$scores))))
-batch_tab[, -1] <- round(batch_tab[, -1], 2)
-batch_tab
-dir.create(here("03_results"), showWarnings = FALSE)
-write.csv(batch_tab, here("results", "batch_check_R2.csv"), row.names = FALSE)
-
-```
 
 
 ```{r}
@@ -301,33 +338,121 @@ library(dendextend)
 cols <- list(
   treatment  = c(DMSO = "grey60", T4 = "#C2601F", T10 = "#4E2C12"),
   time       = c("0hr" = "#EEF5EC", "12hr" = "#BDE3A8", "24hr" = "#5B9E3B", "48hr" = "#2F6A1F"),
-  experiment = c(exp6 = "#C8A2C8", exp8 = "#A5ACD3", exp9 = "#5E4E6E"))   # edit to match your heatmap
+  experiment = c(exp6 = "#C8A2C8", exp8 = "#A5ACD3", exp9 = "#5E4E6E"))
 
-plot_dend <- function(m, title, k = 4) {
+plot_dend <- function(m, title, k = 4, ylim = NULL) {
   top <- names(sort(apply(m, 1, var), decreasing = TRUE))[1:500]
   X <- t(m[top, ] - rowMeans(m[top, ]))
   hc <- hclust(dist(X), method = "ward.D2")
   dend <- as.dendrogram(hc) |>
-    set("labels", rep("", nrow(X))) |>               # hide unreadable labels
+    set("labels", rep("", nrow(X))) |>
     color_branches(k = k)
   bars <- data.frame(treatment  = cols$treatment[as.character(meta$treatment)],
                      time       = cols$time[as.character(meta$time)],
                      experiment = cols$experiment[as.character(meta$experiment)])
-  par(mar = c(7, 4, 3, 1))
-  plot(dend, main = title, ylab = "Height")
+  par(mar = c(7, 6, 3, 1))
+  plot(dend, main = title, ylab = "Height", ylim = ylim)
   colored_bars(colors = bars, dend = dend, rowLabels = colnames(bars),
                y_shift = -5, y_scale = 15)
   invisible(cutree(hc, k = k))
 }
 
-par(mfrow = c(1, 2))
-grp_raw <- plot_dend(lcpm,    "Raw log2CPM")
-grp_rb  <- plot_dend(lcpm_rb, "Batch-corrected log2CPM")
-par(mfrow = c(1, 1))
+draw_both <- function(ymax = 200) {
+  par(mfrow = c(1, 2))
+  par(mfg = c(1, 1))
+  g_raw <- plot_dend(lcpm,    "Raw log2CPM",             ylim = c(0, ymax))
+  par(mfg = c(1, 2))
+  g_rb  <- plot_dend(lcpm_rb, "Batch-corrected log2CPM", ylim = c(0, ymax))
+  par(mfrow = c(1, 1))
+  invisible(list(raw = g_raw, rb = g_rb))
+}
+
+# draws both trees side by side and returns the cluster assignments
+
+
+draw_both <- function() {
+  par(mfrow = c(1, 2))
+  par(mfg = c(1, 1))                                   # slot: row 1, col 1
+  g_raw <- plot_dend(lcpm,    "Raw log2CPM")
+  par(mfg = c(1, 2))                                   # slot: row 1, col 2
+  g_rb  <- plot_dend(lcpm_rb, "Batch-corrected log2CPM")
+  par(mfrow = c(1, 1))
+  invisible(list(raw = g_raw, rb = g_rb))
+}
+
+grp <- draw_both()                                   
+
+png(here("02_figures", "dendrogram_raw_vs_corrected.png"),
+    width = 14, height = 6, units = "in", res = 300)
+draw_both()                                          
+dev.off()
+
+grp_raw <- grp$raw
+grp_rb  <- grp$rb
 
 # how the 4 clusters line up with biology vs batch
-table(cluster = grp_rb, treatment = meta$treatment)
-table(cluster = grp_rb, experiment = meta$experiment)
+table(cluster = grp_raw, experiment = meta$experiment)
+table(cluster = grp_rb,  treatment  = meta$treatment)
+table(cluster = grp_rb,  experiment = meta$experiment)
+
+```
+
+
+```{r}
+
+library(dendextend)
+
+cols <- list(
+  treatment  = c(DMSO = "grey60", T4 = "#C2601F", T10 = "#4E2C12"),
+  time       = c("0hr" = "#EEF5EC", "12hr" = "#BDE3A8", "24hr" = "#5B9E3B", "48hr" = "#2F6A1F"),
+  experiment = c(exp6 = "#C8A2C8", exp8 = "#A5ACD3", exp9 = "#5E4E6E"))
+
+## one dendrogram with colored annotation bars
+plot_dend <- function(m, title, k = 4, ymax = 190) {
+  top <- names(sort(apply(m, 1, var), decreasing = TRUE))[1:500]
+  X <- t(m[top, ] - rowMeans(m[top, ]))
+  hc <- hclust(dist(X), method = "ward.D2")
+  dend <- as.dendrogram(hc) |>
+    set("labels", rep("", nrow(X))) |>
+    color_branches(k = k)
+  bars <- data.frame(treatment  = cols$treatment[as.character(meta$treatment)],
+                     time       = cols$time[as.character(meta$time)],
+                     experiment = cols$experiment[as.character(meta$experiment)])
+  par(mar = c(8, 6, 3, 1))
+  plot(dend, main = title, ylab = "Height", ylim = c(0, ymax), yaxt = "n")
+  axis(2, at = c(0, 50, 100, 150, 190), las = 1)          # same ticks on both
+  colored_bars(colors = bars, dend = dend, rowLabels = colnames(bars),
+               y_shift = -0.04 * ymax,                    # gap below the tree
+               y_scale =  0.15 * ymax,                    # height of the 3 bars
+               cex.rowLabels = 0.9)                       # same label size
+  invisible(cutree(hc, k = k))
+}
+
+## both trees side by side, same axis; returns cluster assignments
+draw_both <- function(ymax = 190) {
+  par(mfrow = c(1, 2))
+  par(mfg = c(1, 1))
+  g_raw <- plot_dend(lcpm,    "Raw log2CPM",             ymax = ymax)
+  par(mfg = c(1, 2))
+  g_rb  <- plot_dend(lcpm_rb, "Batch-corrected log2CPM", ymax = ymax)
+  par(mfrow = c(1, 1))
+  invisible(list(raw = g_raw, rb = g_rb))
+}
+
+grp <- draw_both()                                      # show in HTML
+
+png(here("02_figures", "dendrogram_raw_vs_corrected.png"),
+    width = 14, height = 7, units = "in", res = 300)
+draw_both()                                             # save PNG
+dev.off()
+
+grp_raw <- grp$raw
+grp_rb  <- grp$rb
+
+# how the 4 clusters line up with biology vs batch
+table(cluster = grp_raw, experiment = meta$experiment)
+table(cluster = grp_rb,  treatment  = meta$treatment)
+table(cluster = grp_rb,  experiment = meta$experiment)
 
 ```
 
