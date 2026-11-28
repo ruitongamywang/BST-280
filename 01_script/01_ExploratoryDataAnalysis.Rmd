@@ -2,7 +2,10 @@
 title: "01_ExploratoryDataAnalysis"
 author: "Chenhan"
 date: "2026-11-28"
-output: html_document
+
+output:
+  github_document: default
+  html_document: default
 ---
 
 ```{r setup, include=FALSE}
