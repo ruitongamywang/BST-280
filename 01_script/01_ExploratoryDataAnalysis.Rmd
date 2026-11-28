@@ -179,8 +179,8 @@ p_batch <- (plot_pca(pca_raw, "experiment", "Raw: by experiment") +
            plot_layout(guides = "collect")
 p_time; p_batch
 
-ggsave(here("02_figures", "PCA_by_time.png"),  p_time,  width = 11, height = 4.5)
-ggsave(here("02_figures", "PCA_by_batch.png"), p_batch, width = 11, height = 4.5)
+ggsave(here("02_figures", "step1_PCA_by_time.png"),  p_time,  width = 11, height = 4.5)
+ggsave(here("02_figures", "step1_PCA_by_batch.png"), p_batch, width = 11, height = 4.5)
 
 ```
 
@@ -209,7 +209,7 @@ batch_tab[, -1] <- round(batch_tab[, -1], 2)
 batch_tab
 
 dir.create(here("03_results"), showWarnings = FALSE)
-write.csv(batch_tab, here("03_results", "batch_check_R2.csv"), row.names = FALSE)
+write.csv(batch_tab, here("03_results", "step1_batch_check_R2.csv"), row.names = FALSE)
 
 ```
 
@@ -218,21 +218,67 @@ write.csv(batch_tab, here("03_results", "batch_check_R2.csv"), row.names = FALSE
 
 ```{r}
 
+## What drives PC1 and PC2: gene loadings (batch-corrected)
+library(ggplot2); library(patchwork)
+
 p_rb <- prcomp(t(lcpm_rb), center = TRUE, scale. = FALSE)
-load <- p_rb$rotation[, 1:2]
+loadings <- p_rb$rotation[, 1:2]
 
-top_pc1 <- head(load[order(-abs(load[, "PC1"])), ], 15)
-top_pc2 <- head(load[order(-abs(load[, "PC2"])), ], 15)
-round(top_pc1, 3)
-round(top_pc2, 3)
-
-## Do PC2's top genes match the authors' inhibitor-vs-control DE genes?
+## authors' top 50 DE genes at 48 h (active vs control)
 e3 <- new.env()
 load(file.path(young, "rdata", "dge.rdata"), envir = e3)
 dge <- e3[[ls(e3)[1]]]
-top_dge <- head(dge$RV[order(-abs(dge$logFC.48hr))], 50)   # 50 strongest at 48 hr
-top50_pc2 <- head(rownames(load)[order(-abs(load[, "PC2"]))], 50)
-length(intersect(top50_pc2, top_dge))                       # overlap out of 50
+top_dge <- head(dge$RV[order(-abs(dge$logFC.48hr))], 50)
+
+## top genes table for one PC
+top_genes <- function(pc, n) {
+  o <- order(-abs(loadings[, pc]))[1:n]
+  data.frame(gene      = rownames(loadings)[o],
+             loading   = round(loadings[o, pc], 3),
+             direction = ifelse(loadings[o, pc] > 0, "up", "down"),
+             in_top50_DE = rownames(loadings)[o] %in% top_dge)
+}
+top_pc1 <- top_genes("PC1", 15); top_pc1
+top_pc2 <- top_genes("PC2", 15); top_pc2
+
+## overlap of PC2's top 50 with authors' top 50 DE genes
+top50_pc2 <- top_genes("PC2", 50)$gene
+overlap   <- intersect(top50_pc2, top_dge)
+expected  <- 50 * 50 / nrow(loadings)
+cat("Overlap:", length(overlap), "of 50 (expected by chance:", round(expected, 1), ")\n")
+
+## save tables
+dir.create(here("03_results"), showWarnings = FALSE)
+write.csv(top_pc1, here("03_results", "top15_loadings_PC1.csv"), row.names = FALSE)
+write.csv(top_pc2, here("03_results", "top15_loadings_PC2.csv"), row.names = FALSE)
+write.csv(data.frame(gene = overlap),
+          here("03_results", "PC2_top50_overlap_authorsDE.csv"), row.names = FALSE)
+
+## slide figure: top 15 loadings for PC1 and PC2
+plot_load <- function(df, title, subtitle) {
+  ggplot(df, aes(x = loading, y = reorder(gene, abs(loading)), fill = in_top50_DE)) +
+    geom_col(width = 0.7) +
+    geom_vline(xintercept = 0, linewidth = 0.3) +
+    scale_fill_manual(values = c(`TRUE` = "#C2601F", `FALSE` = "grey70"),
+                      labels = c(`TRUE` = "In authors' top 50 DE", `FALSE` = "Not in top 50"),
+                      name = NULL) +
+    labs(title = title, subtitle = subtitle, x = "Loading", y = NULL) +
+    theme_minimal(base_size = 16) +
+    theme(plot.title = element_text(face = "bold"),
+          legend.position = "bottom", panel.grid.major.y = element_blank())
+}
+
+p_load <- plot_load(top_pc1, "PC1 (38%): baseline vs. treated",
+                    "DosR stress genes, up in both T4 and T10") +
+          plot_load(top_pc2, "PC2 (30%): T4 vs. T10",
+                    paste0("Drug response: ", length(overlap),
+                           "/50 top genes overlap authors' DE (~",
+                           round(expected, 1), " expected)")) +
+          plot_layout(guides = "collect") & theme(legend.position = "bottom")
+p_load
+
+ggsave(here("02_figures", "step1_PC_loadings_top15.png"), p_load,
+       width = 16, height = 7.5, dpi = 300, bg = "white")   
 
 ```
 
@@ -296,9 +342,9 @@ make_heatmap <- function(m, title, file, shift_cm = 1) {
 }
 
 make_heatmap(lcpm,    "Top 500 variable genes: raw log2CPM",
-             here("02_figures", "heatmap_top500_raw.png"))
+             here("02_figures", "step1_heatmap_top500_raw.png"))
 make_heatmap(lcpm_rb, "Top 500 variable genes: batch-corrected log2CPM",
-             here("02_figures", "heatmap_top500_corrected.png"))
+             here("02_figures", "step1_heatmap_top500_corrected.png"))
 
 ```
 
@@ -378,7 +424,7 @@ draw_both <- function(ymax = 190) {
 
 grp <- draw_both()                                      # show in HTML
 
-png(here("02_figures", "dendrogram_raw_vs_corrected.png"),
+png(here("02_figures", "step1_cluster_raw_vs_corrected.png"),
     width = 14, height = 7, units = "in", res = 300)
 draw_both()                                             # save PNG
 dev.off()

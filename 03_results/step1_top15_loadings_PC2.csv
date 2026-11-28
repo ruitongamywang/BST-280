@@ -1,0 +1,16 @@
+"gene","loading","direction","in_top50_DE"
+"Rv1057",0.09,"up",TRUE
+"Rv0077c",0.08,"up",TRUE
+"Rv3161c",0.075,"up",TRUE
+"Rv0841",0.065,"up",FALSE
+"Rv3160c",0.062,"up",FALSE
+"Rv3861",0.062,"up",TRUE
+"Rv0440",-0.057,"down",FALSE
+"Rv000X2",0.057,"up",TRUE
+"Rv0967",0.057,"up",TRUE
+"Rv2031c",-0.056,"down",FALSE
+"Rv0969",0.056,"up",TRUE
+"Rv0847",0.055,"up",TRUE
+"Rv000X1",0.054,"up",TRUE
+"Rv3862c",0.054,"up",TRUE
+"Rv3173c",0.054,"up",FALSE
