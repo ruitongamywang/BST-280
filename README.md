@@ -36,7 +36,7 @@ There is no separate sample sheet. The metadata is parsed from the sample names,
 A `meta` data frame (one row per sample) used by the downstream PCA and heatmap scripts.
 
 
-##  Step 1: Exploratory data analysis (`01_script/01_ExploratoryDataAnalysis.Rmd`)
+#  Step 1: Exploratory data analysis (`01_script/01_ExploratoryDataAnalysis.Rmd`)
 
 ### Input
 `log2CPM` (raw) and `log2CPM.rm.batch` (authors' batch-corrected), 3,974 genes x 69 samples,
