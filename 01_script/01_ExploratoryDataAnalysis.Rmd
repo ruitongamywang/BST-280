@@ -249,10 +249,10 @@ cat("Overlap:", length(overlap), "of 50 (expected by chance:", round(expected, 1
 
 ## save tables
 dir.create(here("03_results"), showWarnings = FALSE)
-write.csv(top_pc1, here("03_results", "top15_loadings_PC1.csv"), row.names = FALSE)
-write.csv(top_pc2, here("03_results", "top15_loadings_PC2.csv"), row.names = FALSE)
+write.csv(top_pc1, here("03_results", "step1_top15_loadings_PC1.csv"), row.names = FALSE)
+write.csv(top_pc2, here("03_results", "step1_top15_loadings_PC2.csv"), row.names = FALSE)
 write.csv(data.frame(gene = overlap),
-          here("03_results", "PC2_top50_overlap_authorsDE.csv"), row.names = FALSE)
+          here("03_results", "step1_PC2_top50_overlap_authorsDE.csv"), row.names = FALSE)
 
 ## slide figure: top 15 loadings for PC1 and PC2
 plot_load <- function(df, title, subtitle) {
@@ -350,36 +350,66 @@ make_heatmap(lcpm_rb, "Top 500 variable genes: batch-corrected log2CPM",
 
 
 
-## 3. clustering analysis - lab codes
+## 3. clustering analysis - lab codes - not used
 
 
 ```{r}
-
-set.seed(1619)
-X <- t(mat)                         # 69 samples x 500 genes (centered)
-
-## Ward hierarchical clustering of samples
-d  <- dist(X, method = "euclidean")
-hc <- hclust(d, method = "ward.D2")
-plot(hc, labels = paste(meta$time, meta$experiment), cex = 0.5,
-     main = "Ward clustering of samples (top 500 genes)")
-rect.hclust(hc, k = 4, border = "red")
-grp <- cutree(hc, k = 4)
-table(cluster = grp, time = meta$time)          # does it cluster by biology...
-table(cluster = grp, batch = meta$experiment)   # ...or by batch?
-
-## K-means: elbow plot (as in the tutorial), on the first 10 PCs
-pcs <- prcomp(X)$x[, 1:10]
-wss <- sapply(1:10, function(k) kmeans(pcs, k, nstart = 25)$tot.withinss)
-plot(1:10, wss, type = "b", xlab = "Number of clusters", ylab = "Within-groups SS")
-km <- kmeans(pcs, centers = 4, nstart = 25)    # adjust k to the elbow
-table(km$cluster, meta$time)
-
-## Run the same Ward step on lcpm_rb to compare with batch correction
+# 
+# set.seed(2807)
+# 
+# ## helper: top 500 variable genes, centered, samples as rows
+# prep_X <- function(m) {
+#   top <- names(sort(apply(m, 1, var), decreasing = TRUE))[1:500]
+#   t(m[top, ] - rowMeans(m[top, ]))
+# }
+# X_raw <- prep_X(lcpm)
+# X_rb  <- prep_X(lcpm_rb)
+# 
+# ## Ward hierarchical clustering: raw vs corrected, side by side
+# labs <- paste(meta$treatment, meta$time, meta$experiment)
+# par(mfrow = c(1, 2))
+# hc_raw <- hclust(dist(X_raw), method = "ward.D2")
+# plot(hc_raw, labels = labs, cex = 0.4, main = "Ward: raw", xlab = "", sub = "")
+# rect.hclust(hc_raw, k = 4, border = "red")
+# hc_rb <- hclust(dist(X_rb), method = "ward.D2")
+# plot(hc_rb, labels = labs, cex = 0.4, main = "Ward: batch-corrected", xlab = "", sub = "")
+# rect.hclust(hc_rb, k = 4, border = "red")
+# par(mfrow = c(1, 1))
+# 
+# grp_raw <- cutree(hc_raw, k = 4)
+# grp_rb  <- cutree(hc_rb,  k = 4)
+# 
+# ## does it cluster by batch or biology?
+# table(cluster = grp_raw, batch = meta$experiment)
+# table(cluster = grp_rb,  batch = meta$experiment)
+# table(cluster = grp_rb,  treatment = meta$treatment)
+# table(cluster = grp_rb,  time = meta$time)
+# 
+# ## K-means: elbow plots on the first 10 PCs, raw vs corrected
+# elbow <- function(X) {
+#   pcs <- prcomp(X)$x[, 1:10]
+#   sapply(1:10, function(k) kmeans(pcs, k, nstart = 25)$tot.withinss)
+# }
+# wss_raw <- elbow(X_raw)
+# wss_rb  <- elbow(X_rb)
+# par(mfrow = c(1, 2))
+# plot(1:10, wss_raw, type = "b", main = "Elbow: raw",
+#      xlab = "Number of clusters", ylab = "Within-groups SS")
+# plot(1:10, wss_rb, type = "b", main = "Elbow: batch-corrected",
+#      xlab = "Number of clusters", ylab = "Within-groups SS")
+# par(mfrow = c(1, 1))
+# 
+# ## k-means with 4 clusters on corrected data
+# km_rb <- kmeans(prcomp(X_rb)$x[, 1:10], centers = 4, nstart = 25)
+# table(kmeans = km_rb$cluster, treatment = meta$treatment)
+# table(kmeans = km_rb$cluster, batch     = meta$experiment)
+# 
+# ## do Ward and k-means agree?
+# table(ward = grp_rb, kmeans = km_rb$cluster)
 
 ```
 
-
+#### 3.1. adapting from lab codes
 
 ```{r}
 
