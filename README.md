@@ -1,6 +1,6 @@
 # BST-280 group project
 
-## Data preparation (`01_script/00_DataPrep.Rmd`)
+# Data preparation (`01_script/00_DataPrep.Rmd`)
 
 ### Data source
 Processed RNA-seq data from Young et al. (2021), *npj Systems Biology and Applications*, Zenodo record [3960874](https://zenodo.org/records/3960874).
@@ -34,3 +34,29 @@ There is no separate sample sheet. The metadata is parsed from the sample names,
 
 ### Output
 A `meta` data frame (one row per sample) used by the downstream PCA and heatmap scripts.
+
+
+##  Step 1: Exploratory data analysis (`01_script/01_ExploratoryDataAnalysis.Rmd`)
+
+### Input
+`log2CPM` (raw) and `log2CPM.rm.batch` (authors' batch-corrected), 3,974 genes x 69 samples,
+with sample metadata parsed from sample names (see Data preparation).
+T4 = active PknA/PknB inhibitor, T10 = inactive control, DMSO = 0 h baseline.
+
+### Steps
+1. **PCA** (`prcomp`, centered, unscaled) on raw and corrected data, colored by time and experiment.
+2. **Batch check:** R² of experiment, time and treatment on PC1–PC5 (`lm(PC ~ label)`).
+3. **Loadings:** top 15 genes for PC1/PC2; overlap of PC2's top 50 genes with the authors' top 50 DE genes at 48 h (`dge.rdata`).
+4. **Heatmap:** top 500 most variable genes, row-centered, Ward.D2 row clustering (`pheatmap`).
+5. **Clustering:** Ward.D2 hierarchical clustering of samples (k = 4) and k-means elbow plot on the first 10 PCs (`dendextend`, `set.seed(2807)`).
+
+### Outputs
+| File | Content |
+|---|---|
+| `02_figures/PCA_by_time.png`, `PCA_by_batch.png` | PCA, raw vs. corrected |
+| `02_figures/heatmap_top500_raw.png`, `_corrected.png` | Top-500 gene heatmaps |
+| `02_figures/dendrogram_raw_vs_corrected.png` | Ward clustering with annotation bars |
+| `02_figures/PC_loadings_top15.png` | Top PC1/PC2 genes (slide format) |
+| `03_results/batch_check_R2.csv` | R² of batch, time, treatment per PC |
+| `03_results/top15_loadings_PC1.csv`, `_PC2.csv` | Top loading genes |
+| `03_results/PC2_top50_overlap_authorsDE.csv` | PC2 genes shared with authors' DE list |
