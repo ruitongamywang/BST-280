@@ -7,8 +7,12 @@ Processed RNA-seq data from Young et al. (2021), *npj Systems Biology and Applic
 
 The authors' files are **not** in this repo. Download and unzip them next to the repo. 
 
-
 Scripts find the data with `here::here("..", "00_Young2021_OpenDataCode", "TB PANDA")`.
+
+### Data: raw vs. batch-corrected expression
+- `data/tb_expression_log2cpm.txt` (3,974 genes x 69 samples) is the authors' **batch-corrected** matrix. It is identical to `log2CPM.rm.batch` in Young et al. 2021 (Zenodo 3960874, `rdata/log2CPM.RData`; max difference 5e-14).
+- `data/tb_expression_log2cpm_raw.txt` is the **uncorrected** matrix (`log2CPM` from the same Zenodo file), added for the batch-effect check (PCA, heatmap and clustering, raw vs. corrected).
+- Both files: genes (Rv IDs) as rows, samples as columns, tab-separated. Sample metadata is in `data/tb_samples.txt`.
 
 ### Input files used
 | File | Contents | Use |
