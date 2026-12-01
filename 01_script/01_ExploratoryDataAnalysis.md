@@ -339,17 +339,17 @@ plot_load <- function(df, title, subtitle) {
           legend.position = "bottom", panel.grid.major.y = element_blank())
 }
 
-p_load <- plot_load(top_pc1, paste0("PC1 (", ve[1], "%): baseline vs. treated"),  # CHANGED: % auto
-                    "DosR stress genes, up in both T4 and T10") +
-          plot_load(top_pc2, paste0("PC2 (", ve[2], "%): T4 vs. T10"),            # CHANGED: % auto
+p_load <- plot_load(top_pc1, paste0("PC1 (", ve[1], "%): baseline vs. treated"),
+                    "DosR stress genes,\nup in both T4 and T10") +                
+          plot_load(top_pc2, paste0("PC2 (", ve[2], "%): T4 vs. T10"),
                     paste0("Drug response: ", length(overlap),
-                           "/50 top genes are also top 50 DE (~",                  # CHANGED: wording
+                           "/50 top genes are also top 50 DE\n(~",               
                            round(expected, 1), " expected by chance)")) +
           plot_layout(guides = "collect") & theme(legend.position = "bottom")
 p_load
 ```
 
-![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-7-1.png)<!-- -->
+<img src="01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-7-1.png" width="100%" />
 
 ``` r
 ggsave(here("02_figures", "step1_PC_loadings_top15.png"), p_load,
