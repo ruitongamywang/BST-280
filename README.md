@@ -13,11 +13,16 @@ All files in `data/` were provided by the course instructors, except `data/tb_ex
 - `data/tb_expression_log2cpm_raw.txt` is the **uncorrected** matrix (`log2CPM` from the same Zenodo file), added for the batch-effect check (PCA, heatmap and clustering, raw vs. corrected).
 - Both files: genes (Rv IDs) as rows, samples as columns, tab-separated. Sample metadata is in `data/tb_samples.txt`.
 
+
 ### Input files used
+All inputs are in the repo's `data/` folder.
+
 | File | Contents | Use |
 |---|---|---|
-| `rdata/log2CPM.RData` | `log2CPM` (3,974 genes × 69 samples) and `log2CPM.rm.batch` (authors' batch-corrected) | PCA, heatmap, batch check |
-| `rdata/dge.rdata` | DE results table (logFC, adj. P at 12/24/48 hr). No counts. | Comparing with our results later |
+| `data/tb_expression_log2cpm.txt` | Batch-corrected log2CPM, 3,974 genes × 69 samples (provided by instructors; identical to the authors' `log2CPM.rm.batch`) | PCA, heatmap, clustering, top 50 DE genes (limma, T4 vs T10, 48 h) |
+| `data/tb_expression_log2cpm_raw.txt` | Uncorrected log2CPM, same genes and samples (added by us from Zenodo 3960874, `log2CPM`) | Raw vs. corrected batch check |
+| `data/tb_samples.txt` | Sample metadata: compound (DMSO/T4/T10), time (0/12/24/48 h), experiment (exp6/8/9 = batch) | Sample labels for all plots |
+| `data/tb_expression_inhibitor.txt`, `data/tb_expression_control.txt` | T4 (27) and T10 (27) subsets of the corrected matrix (provided by instructors) | Confirming T4 = active inhibitor, T10 = inactive control |
 
 ### Sample metadata
 There is no separate sample sheet. The metadata is parsed from the sample names, e.g. `T10_24hr_exp8_rep2`:
