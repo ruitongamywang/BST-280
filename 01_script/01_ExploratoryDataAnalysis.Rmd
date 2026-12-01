@@ -273,7 +273,7 @@ p_load <- plot_load(top_pc1, paste0("PC1 (", ve[1], "%): baseline vs. treated"),
 p_load
 
 ggsave(here("02_figures", "step1_PC_loadings_top15.png"), p_load,
-       width = 16, height = 7.5, dpi = 300, bg = "white")
+       width = 18, height = 7.5, dpi = 300, bg = "white")
 
 ```
 

@@ -6,27 +6,34 @@ Chenhan
 ## 1. PCA
 
 ``` r
-## setup: load data and rebuild metadata
-library(here); library(ggplot2); library(pheatmap); library(patchwork)
+## setup: load data and build metadata
+library(here); library(ggplot2); library(pheatmap); library(patchwork); library(limma)
 ```
 
     ## here() starts at /home/chenhan9/BST280_GP/BST-280
 
 ``` r
-young <- here("..", "00_Young2021_OpenDataCode", "TB PANDA")
-e <- new.env()
-load(file.path(young, "rdata", "log2CPM.RData"), envir = e)
-lcpm    <- e[["log2CPM"]]
-lcpm_rb <- e[["log2CPM.rm.batch"]]
+d <- here("data")                                   
+read_mat <- function(f) as.matrix(read.delim(file.path(d, f), row.names = 1, check.names = FALSE))
+lcpm_rb <- read_mat("tb_expression_log2cpm.txt")      
 
-meta  <- data.frame(sample = colnames(lcpm))
-parts <- do.call(rbind, strsplit(meta$sample, "_"))
-meta$treatment  <- factor(parts[, 1], levels = c("DMSO", "T4", "T10"))
-meta$time       <- factor(parts[, 2], levels = c("0hr", "12hr", "24hr", "48hr"))
-meta$experiment <- factor(parts[, 3])
-stopifnot(identical(colnames(lcpm), colnames(lcpm_rb)))
+lcpm    <- read_mat("tb_expression_log2cpm_raw.txt")  
 
-dir.create(here("figures"), showWarnings = FALSE)
+lcpm    <- lcpm[rownames(lcpm_rb), colnames(lcpm_rb)] 
+
+stopifnot(identical(dimnames(lcpm), dimnames(lcpm_rb)))
+
+s <- read.delim(file.path(d, "tb_samples.txt"))       
+
+s <- s[match(colnames(lcpm), s$sample), ]             
+
+stopifnot(identical(s$sample, colnames(lcpm)))
+meta <- data.frame(sample = s$sample)
+meta$treatment  <- factor(s$compound, levels = c("DMSO", "T4", "T10"))
+meta$time       <- factor(paste0(s$time_hr, "hr"), levels = c("0hr","12hr","24hr","48hr"))
+meta$experiment <- factor(s$experiment)
+
+dir.create(here("02_figures"), showWarnings = FALSE)  
 ```
 
 **Note on the batch-corrected matrix (`log2CPM.rm.batch`)**
@@ -43,53 +50,33 @@ harvested at 12, 24 and 48 h, in 3 independent experiments x 3
 replicates. In the sample names, T4 and T10 are these two compounds, and
 DMSO samples are the 0 h vehicle baseline.
 
-**Check 1: Identifying the active compound (T4 vs. T10)**
-
-The papers do not use the labels T4 and T10. The GEO overall design
-states “active inhibitor (T4) vs. control compound (T10)”. We confirmed
-this in the data: our T10 − T4 difference at 48 h correlates at r =
-−0.999 with the authors’ active-vs-control logFC (`dge.rdata`,
-`logFC.48hr`). **T4 is the active inhibitor; T10 is the inactive
-control.**
-
-The analysis code (`npjsysbio.Rmd`) loads `log2CPM.rm.batch` ready-made
-and uses it as the expression input for the PANDA networks, one per
-compound:
-
-    expr4  <- log2CPM.rm.batch[, grep("T4",  colnames(log2CPM.rm.batch))]
-    expr10 <- log2CPM.rm.batch[, grep("T10", colnames(log2CPM.rm.batch))
+**Check 1: identifying the active compound (T4 vs. T10)**
 
 ``` r
-e <- new.env()
-load(file.path(young, "rdata", "dge.rdata"), envir = e)
-dge <- e[[ls(e)[1]]]
-colnames(dge)            # find the 48 hr logFC column and the gene ID column
+# identify the active compound from the instructors' files (no dge.rdata)
+inh  <- colnames(read_mat("tb_expression_inhibitor.txt"))
+ctrl <- colnames(read_mat("tb_expression_control.txt"))
+table(sub("_.*", "", inh)); table(sub("_.*", "", ctrl))   # inhibitor = all T4, control = all T10
 ```
 
-    ## [1] "RV"             "logFC.12hr"     "adj.P.Val.12hr" "logFC.24hr"    
-    ## [5] "adj.P.Val.24hr" "logFC.48hr"     "adj.P.Val.48hr"
+    ## 
+    ## T4 
+    ## 27
+
+    ## 
+    ## T10 
+    ##  27
 
 ``` r
-# our own difference at 48 hr: T10 mean minus T4 mean
-d48 <- rowMeans(lcpm[, grepl("^T10_48hr", colnames(lcpm))]) -
-       rowMeans(lcpm[, grepl("^T4_48hr",  colnames(lcpm))])
-
-# match genes (edit the two column names to match colnames(dge))
-lfc <- setNames(dge$logFC.48hr, dge$RV)
-common <- intersect(names(d48), names(lfc))
-cor(d48[common], lfc[common])        # strongly positive -> T10 active; negative -> T4 active
+unique(s[, c("compound", "treatment")])                   # how tb_samples labels each compound
 ```
 
-    ## [1] -0.9994343
+    ##    compound treatment
+    ## 1      DMSO      DMSO
+    ## 16      T10   Control
+    ## 43       T4 Inhibitor
 
-``` r
-plot(lfc[common], d48[common], xlab = "Authors' logFC (active vs control)",
-     ylab = "Our T10 - T4 at 48 hr"); abline(h = 0, v = 0, lty = 2)
-```
-
-![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-2-1.png)<!-- -->
-
-**Check 2: Reproducing the batch correction** We tried to rebuild the
+**Check 2: reproducing the batch correction** We tried to rebuild the
 matrix with limma’s `removeBatchEffect()`, removing experiment as batch,
 in three ways: (A) protecting treatment x time, (B) with no design, and
 (C) correcting each compound separately. We compared each adjustment
@@ -205,8 +192,8 @@ p_time; p_batch
 ![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-5-1.png)<!-- -->![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-5-2.png)<!-- -->
 
 ``` r
-ggsave(here("02_figures", "PCA_by_time.png"),  p_time,  width = 11, height = 4.5)
-ggsave(here("02_figures", "PCA_by_batch.png"), p_batch, width = 11, height = 4.5)
+ggsave(here("02_figures", "step1_PCA_by_time.png"),  p_time,  width = 11, height = 4.5)
+ggsave(here("02_figures", "step1_PCA_by_batch.png"), p_batch, width = 11, height = 4.5)
 ```
 
 #### 1.2. get the numbers
@@ -247,69 +234,127 @@ batch_tab
 
 ``` r
 dir.create(here("03_results"), showWarnings = FALSE)
-write.csv(batch_tab, here("03_results", "batch_check_R2.csv"), row.names = FALSE)
+write.csv(batch_tab, here("03_results", "step1_batch_check_R2.csv"), row.names = FALSE)
 ```
 
 #### 1.3. what drives PC1 and PC2: gene loadings (batch-corrected)
 
 ``` r
+## What drives PC1 and PC2: gene loadings (batch-corrected)
+library(ggplot2); library(patchwork); library(limma)
+
 p_rb <- prcomp(t(lcpm_rb), center = TRUE, scale. = FALSE)
-load <- p_rb$rotation[, 1:2]
+loadings <- p_rb$rotation[, 1:2]
+ve <- round(100 * p_rb$sdev^2 / sum(p_rb$sdev^2))          # CHANGED: % variance, used in titles
 
-top_pc1 <- head(load[order(-abs(load[, "PC1"])), ], 15)
-top_pc2 <- head(load[order(-abs(load[, "PC2"])), ], 15)
-round(top_pc1, 3)
+## top 50 DE genes at 48 h (T4 vs T10), computed by us with limma
+## (the authors' dge.rdata is not in data/)
+grp_tt <- factor(paste(meta$treatment, meta$time, sep = "_"))
+des    <- model.matrix(~ 0 + grp_tt); colnames(des) <- levels(grp_tt)
+fit    <- eBayes(contrasts.fit(lmFit(lcpm_rb, des),
+                               makeContrasts(T4_48hr - T10_48hr, levels = des)))
+tt      <- topTable(fit, number = Inf)
+top_dge <- head(rownames(tt)[order(-abs(tt$logFC))], 50)
+
+## top genes table for one PC
+top_genes <- function(pc, n) {
+  o <- order(-abs(loadings[, pc]))[1:n]
+  data.frame(gene        = rownames(loadings)[o],
+             loading     = round(loadings[o, pc], 3),
+             direction   = ifelse(loadings[o, pc] > 0, "up", "down"),
+             in_top50_DE = rownames(loadings)[o] %in% top_dge)
+}
+top_pc1 <- top_genes("PC1", 15); top_pc1
 ```
 
-    ##           PC1    PC2
-    ## Rv0077c 0.147  0.080
-    ## Rv2031c 0.135 -0.056
-    ## Rv2030c 0.123 -0.033
-    ## Rv3130c 0.120 -0.035
-    ## Rv2624c 0.118 -0.012
-    ## Rv2626c 0.114 -0.033
-    ## Rv1738  0.109 -0.033
-    ## Rv2029c 0.106 -0.021
-    ## Rv2623  0.104 -0.016
-    ## Rv2625c 0.095 -0.019
-    ## Rv2032  0.095 -0.024
-    ## Rv3131  0.093 -0.015
-    ## Rv1806  0.089  0.030
-    ## Rv2034  0.088  0.041
-    ## Rv0251c 0.088  0.038
+    ##            gene loading direction in_top50_DE
+    ## Rv0077c Rv0077c   0.147        up        TRUE
+    ## Rv2031c Rv2031c   0.135        up       FALSE
+    ## Rv2030c Rv2030c   0.123        up       FALSE
+    ## Rv3130c Rv3130c   0.120        up       FALSE
+    ## Rv2624c Rv2624c   0.118        up       FALSE
+    ## Rv2626c Rv2626c   0.114        up       FALSE
+    ## Rv1738   Rv1738   0.109        up       FALSE
+    ## Rv2029c Rv2029c   0.106        up       FALSE
+    ## Rv2623   Rv2623   0.104        up       FALSE
+    ## Rv2625c Rv2625c   0.095        up       FALSE
+    ## Rv2032   Rv2032   0.095        up       FALSE
+    ## Rv3131   Rv3131   0.093        up       FALSE
+    ## Rv1806   Rv1806   0.089        up        TRUE
+    ## Rv2034   Rv2034   0.088        up        TRUE
+    ## Rv0251c Rv0251c   0.088        up        TRUE
 
 ``` r
-round(top_pc2, 3)
+top_pc2 <- top_genes("PC2", 15); top_pc2
 ```
 
-    ##            PC1    PC2
-    ## Rv1057   0.029  0.090
-    ## Rv0077c  0.147  0.080
-    ## Rv3161c  0.012  0.075
-    ## Rv0841  -0.011  0.065
-    ## Rv3160c  0.010  0.062
-    ## Rv3861   0.015  0.062
-    ## Rv0440   0.052 -0.057
-    ## Rv000X2  0.058  0.057
-    ## Rv0967   0.042  0.057
-    ## Rv2031c  0.135 -0.056
-    ## Rv0969   0.048  0.056
-    ## Rv0847   0.081  0.055
-    ## Rv000X1  0.057  0.054
-    ## Rv3862c  0.015  0.054
-    ## Rv3173c -0.015  0.054
+    ##            gene loading direction in_top50_DE
+    ## Rv1057   Rv1057   0.090        up        TRUE
+    ## Rv0077c Rv0077c   0.080        up        TRUE
+    ## Rv3161c Rv3161c   0.075        up        TRUE
+    ## Rv0841   Rv0841   0.065        up        TRUE
+    ## Rv3160c Rv3160c   0.062        up       FALSE
+    ## Rv3861   Rv3861   0.062        up        TRUE
+    ## Rv0440   Rv0440  -0.057      down       FALSE
+    ## Rv000X2 Rv000X2   0.057        up        TRUE
+    ## Rv0967   Rv0967   0.057        up        TRUE
+    ## Rv2031c Rv2031c  -0.056      down       FALSE
+    ## Rv0969   Rv0969   0.056        up        TRUE
+    ## Rv0847   Rv0847   0.055        up        TRUE
+    ## Rv000X1 Rv000X1   0.054        up        TRUE
+    ## Rv3862c Rv3862c   0.054        up        TRUE
+    ## Rv3173c Rv3173c   0.054        up       FALSE
 
 ``` r
-## Do PC2's top genes match the authors' inhibitor-vs-control DE genes?
-e3 <- new.env()
-load(file.path(young, "rdata", "dge.rdata"), envir = e3)
-dge <- e3[[ls(e3)[1]]]
-top_dge <- head(dge$RV[order(-abs(dge$logFC.48hr))], 50)   # 50 strongest at 48 hr
-top50_pc2 <- head(rownames(load)[order(-abs(load[, "PC2"]))], 50)
-length(intersect(top50_pc2, top_dge))                       # overlap out of 50
+## overlap of PC2's top 50 genes with our top 50 DE genes        # CHANGED: was "authors'"
+top50_pc2 <- top_genes("PC2", 50)$gene
+overlap   <- intersect(top50_pc2, top_dge)
+expected  <- 50 * 50 / nrow(loadings)
+cat("Overlap:", length(overlap), "of 50 (expected by chance:", round(expected, 1), ")\n")
 ```
 
-    ## [1] 26
+    ## Overlap: 27 of 50 (expected by chance: 0.6 )
+
+``` r
+## save tables
+dir.create(here("03_results"), showWarnings = FALSE)
+write.csv(top_pc1, here("03_results", "step1_top15_loadings_PC1.csv"), row.names = FALSE)
+write.csv(top_pc2, here("03_results", "step1_top15_loadings_PC2.csv"), row.names = FALSE)
+write.csv(data.frame(gene = overlap),
+          here("03_results", "step1_PC2_top50_overlap_DE.csv"),    # CHANGED: file name
+          row.names = FALSE)
+
+## slide figure: top 15 loadings for PC1 and PC2
+plot_load <- function(df, title, subtitle) {
+  ggplot(df, aes(x = loading, y = reorder(gene, abs(loading)), fill = in_top50_DE)) +
+    geom_col(width = 0.7) +
+    geom_vline(xintercept = 0, linewidth = 0.3) +
+    scale_fill_manual(values = c(`TRUE` = "#C2601F", `FALSE` = "grey70"),
+                      labels = c(`TRUE`  = "In top 50 DE (limma, T4 vs T10, 48 h)",  # CHANGED
+                                 `FALSE` = "Not in top 50 DE"),                      # CHANGED
+                      name = NULL) +
+    labs(title = title, subtitle = subtitle, x = "Loading", y = NULL) +
+    theme_minimal(base_size = 16) +
+    theme(plot.title = element_text(face = "bold"),
+          legend.position = "bottom", panel.grid.major.y = element_blank())
+}
+
+p_load <- plot_load(top_pc1, paste0("PC1 (", ve[1], "%): baseline vs. treated"),  # CHANGED: % auto
+                    "DosR stress genes, up in both T4 and T10") +
+          plot_load(top_pc2, paste0("PC2 (", ve[2], "%): T4 vs. T10"),            # CHANGED: % auto
+                    paste0("Drug response: ", length(overlap),
+                           "/50 top genes are also top 50 DE (~",                  # CHANGED: wording
+                           round(expected, 1), " expected by chance)")) +
+          plot_layout(guides = "collect") & theme(legend.position = "bottom")
+p_load
+```
+
+![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-7-1.png)<!-- -->
+
+``` r
+ggsave(here("02_figures", "step1_PC_loadings_top15.png"), p_load,
+       width = 18, height = 7.5, dpi = 300, bg = "white")
+```
 
 ## 2. heatmap
 
@@ -363,7 +408,7 @@ make_heatmap <- function(m, title, file, shift_cm = 1) {
 }
 
 make_heatmap(lcpm,    "Top 500 variable genes: raw log2CPM",
-             here("02_figures", "heatmap_top500_raw.png"))
+             here("02_figures", "step1_heatmap_top500_raw.png"))
 ```
 
 ![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-9-1.png)<!-- -->
@@ -373,7 +418,7 @@ make_heatmap(lcpm,    "Top 500 variable genes: raw log2CPM",
 
 ``` r
 make_heatmap(lcpm_rb, "Top 500 variable genes: batch-corrected log2CPM",
-             here("02_figures", "heatmap_top500_corrected.png"))
+             here("02_figures", "step1_heatmap_top500_corrected.png"))
 ```
 
 ![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-9-2.png)<!-- -->
@@ -381,69 +426,64 @@ make_heatmap(lcpm_rb, "Top 500 variable genes: batch-corrected log2CPM",
     ## png 
     ##   2
 
-## 3. clustering analysis - lab codes
+## 3. clustering analysis - lab codes - not used
 
 ``` r
-set.seed(1619)
-X <- t(mat)                         # 69 samples x 500 genes (centered)
-
-## Ward hierarchical clustering of samples
-d  <- dist(X, method = "euclidean")
-hc <- hclust(d, method = "ward.D2")
-plot(hc, labels = paste(meta$time, meta$experiment), cex = 0.5,
-     main = "Ward clustering of samples (top 500 genes)")
-rect.hclust(hc, k = 4, border = "red")
+# 
+# set.seed(2807)
+# 
+# ## helper: top 500 variable genes, centered, samples as rows
+# prep_X <- function(m) {
+#   top <- names(sort(apply(m, 1, var), decreasing = TRUE))[1:500]
+#   t(m[top, ] - rowMeans(m[top, ]))
+# }
+# X_raw <- prep_X(lcpm)
+# X_rb  <- prep_X(lcpm_rb)
+# 
+# ## Ward hierarchical clustering: raw vs corrected, side by side
+# labs <- paste(meta$treatment, meta$time, meta$experiment)
+# par(mfrow = c(1, 2))
+# hc_raw <- hclust(dist(X_raw), method = "ward.D2")
+# plot(hc_raw, labels = labs, cex = 0.4, main = "Ward: raw", xlab = "", sub = "")
+# rect.hclust(hc_raw, k = 4, border = "red")
+# hc_rb <- hclust(dist(X_rb), method = "ward.D2")
+# plot(hc_rb, labels = labs, cex = 0.4, main = "Ward: batch-corrected", xlab = "", sub = "")
+# rect.hclust(hc_rb, k = 4, border = "red")
+# par(mfrow = c(1, 1))
+# 
+# grp_raw <- cutree(hc_raw, k = 4)
+# grp_rb  <- cutree(hc_rb,  k = 4)
+# 
+# ## does it cluster by batch or biology?
+# table(cluster = grp_raw, batch = meta$experiment)
+# table(cluster = grp_rb,  batch = meta$experiment)
+# table(cluster = grp_rb,  treatment = meta$treatment)
+# table(cluster = grp_rb,  time = meta$time)
+# 
+# ## K-means: elbow plots on the first 10 PCs, raw vs corrected
+# elbow <- function(X) {
+#   pcs <- prcomp(X)$x[, 1:10]
+#   sapply(1:10, function(k) kmeans(pcs, k, nstart = 25)$tot.withinss)
+# }
+# wss_raw <- elbow(X_raw)
+# wss_rb  <- elbow(X_rb)
+# par(mfrow = c(1, 2))
+# plot(1:10, wss_raw, type = "b", main = "Elbow: raw",
+#      xlab = "Number of clusters", ylab = "Within-groups SS")
+# plot(1:10, wss_rb, type = "b", main = "Elbow: batch-corrected",
+#      xlab = "Number of clusters", ylab = "Within-groups SS")
+# par(mfrow = c(1, 1))
+# 
+# ## k-means with 4 clusters on corrected data
+# km_rb <- kmeans(prcomp(X_rb)$x[, 1:10], centers = 4, nstart = 25)
+# table(kmeans = km_rb$cluster, treatment = meta$treatment)
+# table(kmeans = km_rb$cluster, batch     = meta$experiment)
+# 
+# ## do Ward and k-means agree?
+# table(ward = grp_rb, kmeans = km_rb$cluster)
 ```
 
-![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-10-1.png)<!-- -->
-
-``` r
-grp <- cutree(hc, k = 4)
-table(cluster = grp, time = meta$time)          # does it cluster by biology...
-```
-
-    ##        time
-    ## cluster 0hr 12hr 24hr 48hr
-    ##       1   3    6    6    6
-    ##       2  12    2    0    0
-    ##       3   0    4    6    6
-    ##       4   0    6    6    6
-
-``` r
-table(cluster = grp, batch = meta$experiment)   # ...or by batch?
-```
-
-    ##        batch
-    ## cluster exp6 exp8 exp9
-    ##       1   12    9    0
-    ##       2    0    6    8
-    ##       3    0    0   16
-    ##       4    9    9    0
-
-``` r
-## K-means: elbow plot (as in the tutorial), on the first 10 PCs
-pcs <- prcomp(X)$x[, 1:10]
-wss <- sapply(1:10, function(k) kmeans(pcs, k, nstart = 25)$tot.withinss)
-plot(1:10, wss, type = "b", xlab = "Number of clusters", ylab = "Within-groups SS")
-```
-
-![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-10-2.png)<!-- -->
-
-``` r
-km <- kmeans(pcs, centers = 4, nstart = 25)    # adjust k to the elbow
-table(km$cluster, meta$time)
-```
-
-    ##    
-    ##     0hr 12hr 24hr 48hr
-    ##   1   0    0    5    6
-    ##   2  12    2    0    0
-    ##   3   3   12    6    6
-    ##   4   0    4    7    6
-
-``` r
-## Run the same Ward step on lcpm_rb to compare with batch correction
-```
+#### 3.1. adapting from lab codes
 
 ``` r
 library(dendextend)
@@ -515,7 +555,7 @@ grp <- draw_both()                                      # show in HTML
 ![](01_ExploratoryDataAnalysis_files/figure-gfm/unnamed-chunk-11-1.png)<!-- -->
 
 ``` r
-png(here("02_figures", "dendrogram_raw_vs_corrected.png"),
+png(here("02_figures", "step1_cluster_raw_vs_corrected.png"),
     width = 14, height = 7, units = "in", res = 300)
 draw_both()                                             # save PNG
 dev.off()
