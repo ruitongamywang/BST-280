@@ -18,23 +18,30 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ```{r}
 
-## setup: load data and rebuild metadata
-library(here); library(ggplot2); library(pheatmap); library(patchwork)
+## setup: load data and build metadata
+library(here); library(ggplot2); library(pheatmap); library(patchwork); library(limma)
 
-young <- here("..", "00_Young2021_OpenDataCode", "TB PANDA")
-e <- new.env()
-load(file.path(young, "rdata", "log2CPM.RData"), envir = e)
-lcpm    <- e[["log2CPM"]]
-lcpm_rb <- e[["log2CPM.rm.batch"]]
+d <- here("data")                                   
+read_mat <- function(f) as.matrix(read.delim(file.path(d, f), row.names = 1, check.names = FALSE))
+lcpm_rb <- read_mat("tb_expression_log2cpm.txt")      
 
-meta  <- data.frame(sample = colnames(lcpm))
-parts <- do.call(rbind, strsplit(meta$sample, "_"))
-meta$treatment  <- factor(parts[, 1], levels = c("DMSO", "T4", "T10"))
-meta$time       <- factor(parts[, 2], levels = c("0hr", "12hr", "24hr", "48hr"))
-meta$experiment <- factor(parts[, 3])
-stopifnot(identical(colnames(lcpm), colnames(lcpm_rb)))
+lcpm    <- read_mat("tb_expression_log2cpm_raw.txt")  
 
-dir.create(here("figures"), showWarnings = FALSE)
+lcpm    <- lcpm[rownames(lcpm_rb), colnames(lcpm_rb)] 
+
+stopifnot(identical(dimnames(lcpm), dimnames(lcpm_rb)))
+
+s <- read.delim(file.path(d, "tb_samples.txt"))       
+
+s <- s[match(colnames(lcpm), s$sample), ]             
+
+stopifnot(identical(s$sample, colnames(lcpm)))
+meta <- data.frame(sample = s$sample)
+meta$treatment  <- factor(s$compound, levels = c("DMSO", "T4", "T10"))
+meta$time       <- factor(paste0(s$time_hr, "hr"), levels = c("0hr","12hr","24hr","48hr"))
+meta$experiment <- factor(s$experiment)
+
+dir.create(here("02_figures"), showWarnings = FALSE)  
 
 
 ```
@@ -49,39 +56,21 @@ The RNA-seq data come from Carette et al. (2018, *mBio* 9:e02333-17; GEO GSE1105
 PknA/PknB kinase inhibitor or an inactive analogue (differing by one N-methyl group, with no kinase or growth inhibition) at 20 µM, and harvested at 12, 24 and 48 h, in 3 independent experiments x 3 replicates. In the sample names, T4 and T10 are these two compounds, and DMSO samples are the 0 h vehicle
 baseline.
 
-**Check 1: Identifying the active compound (T4 vs. T10)**
+**Check 1: identifying the active compound (T4 vs. T10)**
 
-The papers do not use the labels T4 and T10. The GEO overall design states "active inhibitor (T4) vs. control compound (T10)". We confirmed this in the
-data: our T10 − T4 difference at 48 h correlates at r = −0.999 with the authors' active-vs-control logFC (`dge.rdata`, `logFC.48hr`). **T4 is the
-active inhibitor; T10 is the inactive control.**
-
-The analysis code (`npjsysbio.Rmd`) loads `log2CPM.rm.batch` ready-made and uses it as the expression input for the PANDA networks, one per compound:
-
-    expr4  <- log2CPM.rm.batch[, grep("T4",  colnames(log2CPM.rm.batch))]
-    expr10 <- log2CPM.rm.batch[, grep("T10", colnames(log2CPM.rm.batch))
 
 ```{r}
 
-e <- new.env()
-load(file.path(young, "rdata", "dge.rdata"), envir = e)
-dge <- e[[ls(e)[1]]]
-colnames(dge)            # find the 48 hr logFC column and the gene ID column
-
-# our own difference at 48 hr: T10 mean minus T4 mean
-d48 <- rowMeans(lcpm[, grepl("^T10_48hr", colnames(lcpm))]) -
-       rowMeans(lcpm[, grepl("^T4_48hr",  colnames(lcpm))])
-
-# match genes (edit the two column names to match colnames(dge))
-lfc <- setNames(dge$logFC.48hr, dge$RV)
-common <- intersect(names(d48), names(lfc))
-cor(d48[common], lfc[common])        # strongly positive -> T10 active; negative -> T4 active
-plot(lfc[common], d48[common], xlab = "Authors' logFC (active vs control)",
-     ylab = "Our T10 - T4 at 48 hr"); abline(h = 0, v = 0, lty = 2)
+# identify the active compound from the instructors' files (no dge.rdata)
+inh  <- colnames(read_mat("tb_expression_inhibitor.txt"))
+ctrl <- colnames(read_mat("tb_expression_control.txt"))
+table(sub("_.*", "", inh)); table(sub("_.*", "", ctrl))   # inhibitor = all T4, control = all T10
+unique(s[, c("compound", "treatment")])                   # how tb_samples labels each compound
 
 ```
 
 
-**Check 2: Reproducing the batch correction**
+**Check 2: reproducing the batch correction**
 We tried to rebuild the matrix with limma's `removeBatchEffect()`, removing experiment as batch, in three ways: (A) protecting treatment x time,
 (B) with no design, and (C) correcting each compound separately. We compared each adjustment (corrected − raw) with the authors' adjustment:
 
@@ -219,29 +208,33 @@ write.csv(batch_tab, here("03_results", "step1_batch_check_R2.csv"), row.names =
 ```{r}
 
 ## What drives PC1 and PC2: gene loadings (batch-corrected)
-library(ggplot2); library(patchwork)
+library(ggplot2); library(patchwork); library(limma)
 
 p_rb <- prcomp(t(lcpm_rb), center = TRUE, scale. = FALSE)
 loadings <- p_rb$rotation[, 1:2]
+ve <- round(100 * p_rb$sdev^2 / sum(p_rb$sdev^2))          # CHANGED: % variance, used in titles
 
-## authors' top 50 DE genes at 48 h (active vs control)
-e3 <- new.env()
-load(file.path(young, "rdata", "dge.rdata"), envir = e3)
-dge <- e3[[ls(e3)[1]]]
-top_dge <- head(dge$RV[order(-abs(dge$logFC.48hr))], 50)
+## top 50 DE genes at 48 h (T4 vs T10), computed by us with limma
+## (the authors' dge.rdata is not in data/)
+grp_tt <- factor(paste(meta$treatment, meta$time, sep = "_"))
+des    <- model.matrix(~ 0 + grp_tt); colnames(des) <- levels(grp_tt)
+fit    <- eBayes(contrasts.fit(lmFit(lcpm_rb, des),
+                               makeContrasts(T4_48hr - T10_48hr, levels = des)))
+tt      <- topTable(fit, number = Inf)
+top_dge <- head(rownames(tt)[order(-abs(tt$logFC))], 50)
 
 ## top genes table for one PC
 top_genes <- function(pc, n) {
   o <- order(-abs(loadings[, pc]))[1:n]
-  data.frame(gene      = rownames(loadings)[o],
-             loading   = round(loadings[o, pc], 3),
-             direction = ifelse(loadings[o, pc] > 0, "up", "down"),
+  data.frame(gene        = rownames(loadings)[o],
+             loading     = round(loadings[o, pc], 3),
+             direction   = ifelse(loadings[o, pc] > 0, "up", "down"),
              in_top50_DE = rownames(loadings)[o] %in% top_dge)
 }
 top_pc1 <- top_genes("PC1", 15); top_pc1
 top_pc2 <- top_genes("PC2", 15); top_pc2
 
-## overlap of PC2's top 50 with authors' top 50 DE genes
+## overlap of PC2's top 50 genes with our top 50 DE genes        # CHANGED: was "authors'"
 top50_pc2 <- top_genes("PC2", 50)$gene
 overlap   <- intersect(top50_pc2, top_dge)
 expected  <- 50 * 50 / nrow(loadings)
@@ -252,7 +245,8 @@ dir.create(here("03_results"), showWarnings = FALSE)
 write.csv(top_pc1, here("03_results", "step1_top15_loadings_PC1.csv"), row.names = FALSE)
 write.csv(top_pc2, here("03_results", "step1_top15_loadings_PC2.csv"), row.names = FALSE)
 write.csv(data.frame(gene = overlap),
-          here("03_results", "step1_PC2_top50_overlap_authorsDE.csv"), row.names = FALSE)
+          here("03_results", "step1_PC2_top50_overlap_DE.csv"),    # CHANGED: file name
+          row.names = FALSE)
 
 ## slide figure: top 15 loadings for PC1 and PC2
 plot_load <- function(df, title, subtitle) {
@@ -260,7 +254,8 @@ plot_load <- function(df, title, subtitle) {
     geom_col(width = 0.7) +
     geom_vline(xintercept = 0, linewidth = 0.3) +
     scale_fill_manual(values = c(`TRUE` = "#C2601F", `FALSE` = "grey70"),
-                      labels = c(`TRUE` = "In authors' top 50 DE", `FALSE` = "Not in top 50"),
+                      labels = c(`TRUE`  = "In top 50 DE (limma, T4 vs T10, 48 h)",  # CHANGED
+                                 `FALSE` = "Not in top 50 DE"),                      # CHANGED
                       name = NULL) +
     labs(title = title, subtitle = subtitle, x = "Loading", y = NULL) +
     theme_minimal(base_size = 16) +
@@ -268,17 +263,17 @@ plot_load <- function(df, title, subtitle) {
           legend.position = "bottom", panel.grid.major.y = element_blank())
 }
 
-p_load <- plot_load(top_pc1, "PC1 (38%): baseline vs. treated",
+p_load <- plot_load(top_pc1, paste0("PC1 (", ve[1], "%): baseline vs. treated"),  # CHANGED: % auto
                     "DosR stress genes, up in both T4 and T10") +
-          plot_load(top_pc2, "PC2 (30%): T4 vs. T10",
+          plot_load(top_pc2, paste0("PC2 (", ve[2], "%): T4 vs. T10"),            # CHANGED: % auto
                     paste0("Drug response: ", length(overlap),
-                           "/50 top genes overlap authors' DE (~",
-                           round(expected, 1), " expected)")) +
+                           "/50 top genes are also top 50 DE (~",                  # CHANGED: wording
+                           round(expected, 1), " expected by chance)")) +
           plot_layout(guides = "collect") & theme(legend.position = "bottom")
 p_load
 
 ggsave(here("02_figures", "step1_PC_loadings_top15.png"), p_load,
-       width = 16, height = 7.5, dpi = 300, bg = "white")   
+       width = 16, height = 7.5, dpi = 300, bg = "white")
 
 ```
 
