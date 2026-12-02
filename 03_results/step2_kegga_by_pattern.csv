@@ -1,0 +1,705 @@
+PathwayID,Pathway,N,gene_list,DE,P,FDR
+mtu00541,Biosynthesis of various nucleotide sugars,15,Early_down,3,2.2186971630941448e-4,0.019524535035228475
+mtu01250,Biosynthesis of nucleotide sugars,32,Early_down,3,0.0021967151637419095,0.09665546720464402
+mtu00910,Nitrogen metabolism,22,Early_down,2,0.013925859158103064,0.4084918686376899
+mtu05152,Tuberculosis,34,Early_down,2,0.03179214920573442,0.6994272825261573
+mtu00051,Fructose and mannose metabolism,15,Early_down,1,0.11776910661875506,1
+mtu04122,Sulfur relay system,22,Early_down,1,0.1680132087601729,1
+mtu00790,Folate biosynthesis,27,Early_down,1,0.2021912251560749,1
+mtu00020,Citrate cycle (TCA cycle),29,Early_down,1,0.21547774031229372,1
+mtu00720,Other carbon fixation pathways,36,Early_down,1,0.26031192473635456,1
+mtu00650,Butanoate metabolism,37,Early_down,1,0.266510428160352,1
+mtu00984,Steroid degradation,41,Early_down,1,0.2908045794447063,1
+mtu00620,Pyruvate metabolism,43,Early_down,1,0.3026572192240211,1
+mtu00190,Oxidative phosphorylation,49,Early_down,1,0.33707406126345696,1
+mtu02020,Two-component system,61,Early_down,1,0.40103559111738063,1
+mtu01100,Metabolic pathways,699,Early_down,6,0.5358813630066237,1
+mtu01200,Carbon metabolism,95,Early_down,1,0.551448577680161,1
+mtu01120,Microbial metabolism in diverse environments,234,Early_down,2,0.5874094756472397,1
+mtu01240,Biosynthesis of cofactors,131,Early_down,1,0.6706745455580143,1
+mtu01110,Biosynthesis of secondary metabolites,373,Early_down,1,0.9618554816640288,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Early_down,0,1,1
+mtu00030,Pentose phosphate pathway,19,Early_down,0,1,1
+mtu00052,Galactose metabolism,10,Early_down,0,1,1
+mtu00061,Fatty acid biosynthesis,13,Early_down,0,1,1
+mtu00071,Fatty acid degradation,33,Early_down,0,1,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Early_down,0,1,1
+mtu00074,Mycolic acid biosynthesis,36,Early_down,0,1,1
+mtu00220,Arginine biosynthesis,23,Early_down,0,1,1
+mtu00230,Purine metabolism,51,Early_down,0,1,1
+mtu00240,Pyrimidine metabolism,27,Early_down,0,1,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Early_down,0,1,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Early_down,0,1,1
+mtu00270,Cysteine and methionine metabolism,35,Early_down,0,1,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Early_down,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Early_down,0,1,1
+mtu00300,Lysine biosynthesis,13,Early_down,0,1,1
+mtu00310,Lysine degradation,22,Early_down,0,1,1
+mtu00330,Arginine and proline metabolism,18,Early_down,0,1,1
+mtu00340,Histidine metabolism,21,Early_down,0,1,1
+mtu00350,Tyrosine metabolism,10,Early_down,0,1,1
+mtu00360,Phenylalanine metabolism,21,Early_down,0,1,1
+mtu00362,Benzoate degradation,24,Early_down,0,1,1
+mtu00380,Tryptophan metabolism,24,Early_down,0,1,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Early_down,0,1,1
+mtu00410,beta-Alanine metabolism,13,Early_down,0,1,1
+mtu00450,Selenocompound metabolism,11,Early_down,0,1,1
+mtu00480,Glutathione metabolism,14,Early_down,0,1,1
+mtu00500,Starch and sucrose metabolism,23,Early_down,0,1,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Early_down,0,1,1
+mtu00521,Streptomycin biosynthesis,10,Early_down,0,1,1
+mtu00550,Peptidoglycan biosynthesis,19,Early_down,0,1,1
+mtu00561,Glycerolipid metabolism,30,Early_down,0,1,1
+mtu00562,Inositol phosphate metabolism,10,Early_down,0,1,1
+mtu00564,Glycerophospholipid metabolism,19,Early_down,0,1,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Early_down,0,1,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Early_down,0,1,1
+mtu00627,Aminobenzoate degradation,14,Early_down,0,1,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Early_down,0,1,1
+mtu00640,Propanoate metabolism,30,Early_down,0,1,1
+mtu00670,One carbon pool by folate,19,Early_down,0,1,1
+mtu00680,Methane metabolism,21,Early_down,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Early_down,0,1,1
+mtu00730,Thiamine metabolism,11,Early_down,0,1,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Early_down,0,1,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Early_down,0,1,1
+mtu00785,Lipoic acid metabolism,12,Early_down,0,1,1
+mtu00860,Porphyrin metabolism,36,Early_down,0,1,1
+mtu00900,Terpenoid backbone biosynthesis,23,Early_down,0,1,1
+mtu00920,Sulfur metabolism,21,Early_down,0,1,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Early_down,0,1,1
+mtu00983,Drug metabolism - other enzymes,11,Early_down,0,1,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Early_down,0,1,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Early_down,0,1,1
+mtu01212,Fatty acid metabolism,35,Early_down,0,1,1
+mtu01220,Degradation of aromatic compounds,10,Early_down,0,1,1
+mtu01230,Biosynthesis of amino acids,110,Early_down,0,1,1
+mtu01232,Nucleotide metabolism,37,Early_down,0,1,1
+mtu02010,ABC transporters,84,Early_down,0,1,1
+mtu02024,Quorum sensing,24,Early_down,0,1,1
+mtu03010,Ribosome,57,Early_down,0,1,1
+mtu03018,RNA degradation,12,Early_down,0,1,1
+mtu03030,DNA replication,15,Early_down,0,1,1
+mtu03060,Protein export,17,Early_down,0,1,1
+mtu03070,Bacterial secretion system,14,Early_down,0,1,1
+mtu03410,Base excision repair,15,Early_down,0,1,1
+mtu03420,Nucleotide excision repair,10,Early_down,0,1,1
+mtu03430,Mismatch repair,15,Early_down,0,1,1
+mtu03440,Homologous recombination,30,Early_down,0,1,1
+mtu04146,Peroxisome,11,Early_down,0,1,1
+mtu00450,Selenocompound metabolism,11,Early_up,1,0.05141566305642753,1
+mtu01230,Biosynthesis of amino acids,110,Early_up,2,0.09567032830097594,1
+mtu00020,Citrate cycle (TCA cycle),29,Early_up,1,0.13018689318172028,1
+mtu00640,Propanoate metabolism,30,Early_up,1,0.1343761071309093,1
+mtu00270,Cysteine and methionine metabolism,35,Early_up,1,0.15503703352578346,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Early_up,1,0.15503703352578346,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Early_up,1,0.17122849356932024,1
+mtu01200,Carbon metabolism,95,Early_up,1,0.3692063646856505,1
+mtu01110,Biosynthesis of secondary metabolites,373,Early_up,2,0.5442932287252658,1
+mtu01120,Microbial metabolism in diverse environments,234,Early_up,1,0.685183075559074,1
+mtu01100,Metabolic pathways,699,Early_up,2,0.8725475217451443,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Early_up,0,1,1
+mtu00030,Pentose phosphate pathway,19,Early_up,0,1,1
+mtu00051,Fructose and mannose metabolism,15,Early_up,0,1,1
+mtu00052,Galactose metabolism,10,Early_up,0,1,1
+mtu00061,Fatty acid biosynthesis,13,Early_up,0,1,1
+mtu00071,Fatty acid degradation,33,Early_up,0,1,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Early_up,0,1,1
+mtu00074,Mycolic acid biosynthesis,36,Early_up,0,1,1
+mtu00190,Oxidative phosphorylation,49,Early_up,0,1,1
+mtu00220,Arginine biosynthesis,23,Early_up,0,1,1
+mtu00230,Purine metabolism,51,Early_up,0,1,1
+mtu00240,Pyrimidine metabolism,27,Early_up,0,1,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Early_up,0,1,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Early_up,0,1,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Early_up,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Early_up,0,1,1
+mtu00300,Lysine biosynthesis,13,Early_up,0,1,1
+mtu00310,Lysine degradation,22,Early_up,0,1,1
+mtu00330,Arginine and proline metabolism,18,Early_up,0,1,1
+mtu00340,Histidine metabolism,21,Early_up,0,1,1
+mtu00350,Tyrosine metabolism,10,Early_up,0,1,1
+mtu00360,Phenylalanine metabolism,21,Early_up,0,1,1
+mtu00362,Benzoate degradation,24,Early_up,0,1,1
+mtu00380,Tryptophan metabolism,24,Early_up,0,1,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Early_up,0,1,1
+mtu00410,beta-Alanine metabolism,13,Early_up,0,1,1
+mtu00480,Glutathione metabolism,14,Early_up,0,1,1
+mtu00500,Starch and sucrose metabolism,23,Early_up,0,1,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Early_up,0,1,1
+mtu00521,Streptomycin biosynthesis,10,Early_up,0,1,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Early_up,0,1,1
+mtu00550,Peptidoglycan biosynthesis,19,Early_up,0,1,1
+mtu00561,Glycerolipid metabolism,30,Early_up,0,1,1
+mtu00562,Inositol phosphate metabolism,10,Early_up,0,1,1
+mtu00564,Glycerophospholipid metabolism,19,Early_up,0,1,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Early_up,0,1,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Early_up,0,1,1
+mtu00620,Pyruvate metabolism,43,Early_up,0,1,1
+mtu00627,Aminobenzoate degradation,14,Early_up,0,1,1
+mtu00650,Butanoate metabolism,37,Early_up,0,1,1
+mtu00670,One carbon pool by folate,19,Early_up,0,1,1
+mtu00680,Methane metabolism,21,Early_up,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Early_up,0,1,1
+mtu00720,Other carbon fixation pathways,36,Early_up,0,1,1
+mtu00730,Thiamine metabolism,11,Early_up,0,1,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Early_up,0,1,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Early_up,0,1,1
+mtu00785,Lipoic acid metabolism,12,Early_up,0,1,1
+mtu00790,Folate biosynthesis,27,Early_up,0,1,1
+mtu00860,Porphyrin metabolism,36,Early_up,0,1,1
+mtu00900,Terpenoid backbone biosynthesis,23,Early_up,0,1,1
+mtu00910,Nitrogen metabolism,22,Early_up,0,1,1
+mtu00920,Sulfur metabolism,21,Early_up,0,1,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Early_up,0,1,1
+mtu00983,Drug metabolism - other enzymes,11,Early_up,0,1,1
+mtu00984,Steroid degradation,41,Early_up,0,1,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Early_up,0,1,1
+mtu01212,Fatty acid metabolism,35,Early_up,0,1,1
+mtu01220,Degradation of aromatic compounds,10,Early_up,0,1,1
+mtu01232,Nucleotide metabolism,37,Early_up,0,1,1
+mtu01240,Biosynthesis of cofactors,131,Early_up,0,1,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Early_up,0,1,1
+mtu02010,ABC transporters,84,Early_up,0,1,1
+mtu02020,Two-component system,61,Early_up,0,1,1
+mtu02024,Quorum sensing,24,Early_up,0,1,1
+mtu03010,Ribosome,57,Early_up,0,1,1
+mtu03018,RNA degradation,12,Early_up,0,1,1
+mtu03030,DNA replication,15,Early_up,0,1,1
+mtu03060,Protein export,17,Early_up,0,1,1
+mtu03070,Bacterial secretion system,14,Early_up,0,1,1
+mtu03410,Base excision repair,15,Early_up,0,1,1
+mtu03420,Nucleotide excision repair,10,Early_up,0,1,1
+mtu03430,Mismatch repair,15,Early_up,0,1,1
+mtu03440,Homologous recombination,30,Early_up,0,1,1
+mtu04122,Sulfur relay system,22,Early_up,0,1,1
+mtu04146,Peroxisome,11,Early_up,0,1,1
+mtu05152,Tuberculosis,34,Early_up,0,1,1
+mtu03010,Ribosome,57,Intermediate_down,29,1.7563375682068307e-21,1.545577060022011e-19
+mtu00074,Mycolic acid biosynthesis,36,Intermediate_down,10,2.91077275660666e-5,0.0012807400129069303
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Intermediate_down,4,0.009838604243688315,0.28859905781485723
+mtu01232,Nucleotide metabolism,37,Intermediate_down,6,0.020262241443176437,0.4079664063325898
+mtu00670,One carbon pool by folate,19,Intermediate_down,4,0.023179909450715328,0.4079664063325898
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Intermediate_down,4,0.04401328438805498,0.5413571978106778
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Intermediate_down,4,0.050443063668516,0.5413571978106778
+mtu00270,Cysteine and methionine metabolism,35,Intermediate_down,5,0.0534736892727946,0.5413571978106778
+mtu03410,Base excision repair,15,Intermediate_down,3,0.055366077048819316,0.5413571978106778
+mtu00240,Pyrimidine metabolism,27,Intermediate_down,4,0.07262960862582403,0.6391405559072515
+mtu00550,Peptidoglycan biosynthesis,19,Intermediate_down,3,0.09924302941582433,0.7338246916354665
+mtu01100,Metabolic pathways,699,Intermediate_down,49,0.11037311686627865,0.7338246916354665
+mtu00350,Tyrosine metabolism,10,Intermediate_down,2,0.11537962861203022,0.7338246916354665
+mtu02010,ABC transporters,84,Intermediate_down,8,0.12340043769706148,0.7338246916354665
+mtu00680,Methane metabolism,21,Intermediate_down,3,0.12508375425604543,0.7338246916354665
+mtu00450,Selenocompound metabolism,11,Intermediate_down,2,0.135705874811889,0.7463823114653896
+mtu00061,Fatty acid biosynthesis,13,Intermediate_down,2,0.17834028381256903,0.8959318780891704
+mtu00230,Purine metabolism,51,Intermediate_down,5,0.1832587932455121,0.8959318780891704
+mtu03070,Bacterial secretion system,14,Intermediate_down,2,0.2003535673666981,0.9279533646457596
+mtu00020,Citrate cycle (TCA cycle),29,Intermediate_down,3,0.24592487089313333,1
+mtu00620,Pyruvate metabolism,43,Intermediate_down,4,0.25025414813641805,1
+mtu03060,Protein export,17,Intermediate_down,2,0.26771331656601616,1
+mtu00190,Oxidative phosphorylation,49,Intermediate_down,4,0.33167873230560824,1
+mtu00340,Histidine metabolism,21,Intermediate_down,2,0.3571701165813137,1
+mtu00720,Other carbon fixation pathways,36,Intermediate_down,3,0.36176483048225183,1
+mtu01110,Biosynthesis of secondary metabolites,373,Intermediate_down,24,0.36876444546269593,1
+mtu01240,Biosynthesis of cofactors,131,Intermediate_down,9,0.37502659438499353,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Intermediate_down,3,0.41108448798613884,1
+mtu02024,Quorum sensing,24,Intermediate_down,2,0.4216908713935771,1
+mtu00052,Galactose metabolism,10,Intermediate_down,1,0.45824447940454227,1
+mtu01220,Degradation of aromatic compounds,10,Intermediate_down,1,0.45824447940454227,1
+mtu01230,Biosynthesis of amino acids,110,Intermediate_down,7,0.48220902388675047,1
+mtu00710,Carbon fixation by Calvin cycle,11,Intermediate_down,1,0.49049833986380786,1
+mtu00730,Thiamine metabolism,11,Intermediate_down,1,0.49049833986380786,1
+mtu00983,Drug metabolism - other enzymes,11,Intermediate_down,1,0.49049833986380786,1
+mtu02020,Two-component system,61,Intermediate_down,4,0.49454868939918584,1
+mtu01200,Carbon metabolism,95,Intermediate_down,6,0.4997406118412757,1
+mtu00785,Lipoic acid metabolism,12,Intermediate_down,1,0.5208395944164552,1
+mtu00640,Propanoate metabolism,30,Intermediate_down,2,0.5396897825837204,1
+mtu00300,Lysine biosynthesis,13,Intermediate_down,1,0.5493812036334458,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Intermediate_down,2,0.5751827762307948,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Intermediate_down,1,0.6014844939347271,1
+mtu03030,DNA replication,15,Intermediate_down,1,0.6014844939347271,1
+mtu01212,Fatty acid metabolism,35,Intermediate_down,2,0.6246161031798829,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Intermediate_down,1,0.6883740507883924,1
+mtu00564,Glycerophospholipid metabolism,19,Intermediate_down,1,0.6883740507883924,1
+mtu00360,Phenylalanine metabolism,21,Intermediate_down,1,0.7244591299803234,1
+mtu00920,Sulfur metabolism,21,Intermediate_down,1,0.7244591299803234,1
+mtu04122,Sulfur relay system,22,Intermediate_down,1,0.7409093311755279,1
+mtu00220,Arginine biosynthesis,23,Intermediate_down,1,0.7563813447996612,1
+mtu00500,Starch and sucrose metabolism,23,Intermediate_down,1,0.7563813447996612,1
+mtu00900,Terpenoid backbone biosynthesis,23,Intermediate_down,1,0.7563813447996612,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Intermediate_down,1,0.7846191266230806,1
+mtu00790,Folate biosynthesis,27,Intermediate_down,1,0.8095961293515088,1
+mtu00561,Glycerolipid metabolism,30,Intermediate_down,1,0.8417563632962294,1
+mtu03440,Homologous recombination,30,Intermediate_down,1,0.8417563632962294,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Intermediate_down,1,0.8512253030178545,1
+mtu00071,Fatty acid degradation,33,Intermediate_down,1,0.8685036559694774,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Intermediate_down,1,0.8837828524054068,1
+mtu00860,Porphyrin metabolism,36,Intermediate_down,1,0.8907458498241232,1
+mtu00650,Butanoate metabolism,37,Intermediate_down,1,0.8972933306371011,1
+mtu01120,Microbial metabolism in diverse environments,234,Intermediate_down,10,0.8998672804461435,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Intermediate_down,1,0.9291377310610511,1
+mtu00030,Pentose phosphate pathway,19,Intermediate_down,0,1,1
+mtu00051,Fructose and mannose metabolism,15,Intermediate_down,0,1,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Intermediate_down,0,1,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Intermediate_down,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Intermediate_down,0,1,1
+mtu00310,Lysine degradation,22,Intermediate_down,0,1,1
+mtu00330,Arginine and proline metabolism,18,Intermediate_down,0,1,1
+mtu00362,Benzoate degradation,24,Intermediate_down,0,1,1
+mtu00380,Tryptophan metabolism,24,Intermediate_down,0,1,1
+mtu00410,beta-Alanine metabolism,13,Intermediate_down,0,1,1
+mtu00480,Glutathione metabolism,14,Intermediate_down,0,1,1
+mtu00521,Streptomycin biosynthesis,10,Intermediate_down,0,1,1
+mtu00562,Inositol phosphate metabolism,10,Intermediate_down,0,1,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Intermediate_down,0,1,1
+mtu00627,Aminobenzoate degradation,14,Intermediate_down,0,1,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Intermediate_down,0,1,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Intermediate_down,0,1,1
+mtu00910,Nitrogen metabolism,22,Intermediate_down,0,1,1
+mtu00984,Steroid degradation,41,Intermediate_down,0,1,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Intermediate_down,0,1,1
+mtu03018,RNA degradation,12,Intermediate_down,0,1,1
+mtu03420,Nucleotide excision repair,10,Intermediate_down,0,1,1
+mtu03430,Mismatch repair,15,Intermediate_down,0,1,1
+mtu04146,Peroxisome,11,Intermediate_down,0,1,1
+mtu05152,Tuberculosis,34,Intermediate_down,0,1,1
+mtu01212,Fatty acid metabolism,35,Intermediate_up,7,0.019637558492760665,1
+mtu00350,Tyrosine metabolism,10,Intermediate_up,3,0.04086934303951132,1
+mtu00071,Fatty acid degradation,33,Intermediate_up,6,0.04566973802055036,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Intermediate_up,7,0.05424535415821151,1
+mtu00790,Folate biosynthesis,27,Intermediate_up,4,0.16929148635297034,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Intermediate_up,2,0.19062280040951537,1
+mtu00550,Peptidoglycan biosynthesis,19,Intermediate_up,3,0.19430673289422323,1
+mtu02020,Two-component system,61,Intermediate_up,7,0.219216243935541,1
+mtu00340,Histidine metabolism,21,Intermediate_up,3,0.23788414279902262,1
+mtu00900,Terpenoid backbone biosynthesis,23,Intermediate_up,3,0.28290765225838815,1
+mtu00061,Fatty acid biosynthesis,13,Intermediate_up,2,0.2832205189507996,1
+mtu05152,Tuberculosis,34,Intermediate_up,4,0.29325896390048123,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Intermediate_up,3,0.4630804838588731,1
+mtu00680,Methane metabolism,21,Intermediate_up,2,0.5152532322240517,1
+mtu00910,Nitrogen metabolism,22,Intermediate_up,2,0.5407518224332739,1
+mtu04122,Sulfur relay system,22,Intermediate_up,2,0.5407518224332739,1
+mtu00052,Galactose metabolism,10,Intermediate_up,1,0.5696862393773376,1
+mtu00562,Inositol phosphate metabolism,10,Intermediate_up,1,0.5696862393773376,1
+mtu01220,Degradation of aromatic compounds,10,Intermediate_up,1,0.5696862393773376,1
+mtu03420,Nucleotide excision repair,10,Intermediate_up,1,0.5696862393773376,1
+mtu00362,Benzoate degradation,24,Intermediate_up,2,0.5889084089730076,1
+mtu00230,Purine metabolism,51,Intermediate_up,4,0.5998107139798112,1
+mtu00450,Selenocompound metabolism,11,Intermediate_up,1,0.6045325353308886,1
+mtu00983,Drug metabolism - other enzymes,11,Intermediate_up,1,0.6045325353308886,1
+mtu03018,RNA degradation,12,Intermediate_up,1,0.6365651005993176,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Intermediate_up,1,0.6660104824033607,1
+mtu00620,Pyruvate metabolism,43,Intermediate_up,3,0.6872549600761966,1
+mtu03070,Bacterial secretion system,14,Intermediate_up,1,0.6930770401283094,1
+mtu00051,Fructose and mannose metabolism,15,Intermediate_up,1,0.7179564012694236,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Intermediate_up,1,0.7179564012694236,1
+mtu03060,Protein export,17,Intermediate_up,1,0.761844315776289,1
+mtu00270,Cysteine and methionine metabolism,35,Intermediate_up,2,0.7875437270148209,1
+mtu00030,Pentose phosphate pathway,19,Intermediate_up,1,0.7989209113881072,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Intermediate_up,1,0.7989209113881072,1
+mtu00650,Butanoate metabolism,37,Intermediate_up,2,0.8129381850774848,1
+mtu01232,Nucleotide metabolism,37,Intermediate_up,2,0.8129381850774848,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Intermediate_up,1,0.8152411104890978,1
+mtu00360,Phenylalanine metabolism,21,Intermediate_up,1,0.8302405044023501,1
+mtu01240,Biosynthesis of cofactors,131,Intermediate_up,8,0.8432310763744846,1
+mtu00310,Lysine degradation,22,Intermediate_up,1,0.8440256797342108,1
+mtu00984,Steroid degradation,41,Intermediate_up,2,0.8557446216003116,1
+mtu00500,Starch and sucrose metabolism,23,Intermediate_up,1,0.8566946465371761,1
+mtu00380,Tryptophan metabolism,24,Intermediate_up,1,0.8683375264312703,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Intermediate_up,1,0.8790371856757164,1
+mtu01230,Biosynthesis of amino acids,110,Intermediate_up,6,0.8907451845727438,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Intermediate_up,1,0.8979054783105573,1
+mtu01110,Biosynthesis of secondary metabolites,373,Intermediate_up,23,0.9403808985631475,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Intermediate_up,1,0.9482375621426307,1
+mtu00074,Mycolic acid biosynthesis,36,Intermediate_up,1,0.9524558263092252,1
+mtu00720,Other carbon fixation pathways,36,Intermediate_up,1,0.9524558263092252,1
+mtu00860,Porphyrin metabolism,36,Intermediate_up,1,0.9524558263092252,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Intermediate_up,1,0.9631628247948143,1
+mtu02010,ABC transporters,84,Intermediate_up,3,0.9713300366960993,1
+mtu00190,Oxidative phosphorylation,49,Intermediate_up,1,0.9842862963046268,1
+mtu01200,Carbon metabolism,95,Intermediate_up,3,0.9861315204906571,1
+mtu01100,Metabolic pathways,699,Intermediate_up,40,0.9963989493557048,1
+mtu01120,Microbial metabolism in diverse environments,234,Intermediate_up,9,0.9975193100209466,1
+mtu00020,Citrate cycle (TCA cycle),29,Intermediate_up,0,1,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Intermediate_up,0,1,1
+mtu00220,Arginine biosynthesis,23,Intermediate_up,0,1,1
+mtu00240,Pyrimidine metabolism,27,Intermediate_up,0,1,1
+mtu00300,Lysine biosynthesis,13,Intermediate_up,0,1,1
+mtu00330,Arginine and proline metabolism,18,Intermediate_up,0,1,1
+mtu00410,beta-Alanine metabolism,13,Intermediate_up,0,1,1
+mtu00480,Glutathione metabolism,14,Intermediate_up,0,1,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Intermediate_up,0,1,1
+mtu00521,Streptomycin biosynthesis,10,Intermediate_up,0,1,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Intermediate_up,0,1,1
+mtu00561,Glycerolipid metabolism,30,Intermediate_up,0,1,1
+mtu00564,Glycerophospholipid metabolism,19,Intermediate_up,0,1,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Intermediate_up,0,1,1
+mtu00627,Aminobenzoate degradation,14,Intermediate_up,0,1,1
+mtu00640,Propanoate metabolism,30,Intermediate_up,0,1,1
+mtu00670,One carbon pool by folate,19,Intermediate_up,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Intermediate_up,0,1,1
+mtu00730,Thiamine metabolism,11,Intermediate_up,0,1,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Intermediate_up,0,1,1
+mtu00785,Lipoic acid metabolism,12,Intermediate_up,0,1,1
+mtu00920,Sulfur metabolism,21,Intermediate_up,0,1,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Intermediate_up,0,1,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Intermediate_up,0,1,1
+mtu02024,Quorum sensing,24,Intermediate_up,0,1,1
+mtu03010,Ribosome,57,Intermediate_up,0,1,1
+mtu03030,DNA replication,15,Intermediate_up,0,1,1
+mtu03410,Base excision repair,15,Intermediate_up,0,1,1
+mtu03430,Mismatch repair,15,Intermediate_up,0,1,1
+mtu03440,Homologous recombination,30,Intermediate_up,0,1,1
+mtu04146,Peroxisome,11,Intermediate_up,0,1,1
+mtu00190,Oxidative phosphorylation,49,Late_down,23,5.5419542414284244e-15,4.876919732457013e-13
+mtu03440,Homologous recombination,30,Late_down,9,1.0248366610664306e-4,0.004509281308692294
+mtu01100,Metabolic pathways,699,Late_down,62,0.010096588859846836,0.2961666065555072
+mtu03030,DNA replication,15,Late_down,4,0.01525746560543622,0.3356642433195968
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Late_down,4,0.03504195281107811,0.5280104365889728
+mtu00760,Nicotinate and nicotinamide metabolism,20,Late_down,4,0.0415543766600899,0.5280104365889728
+mtu00020,Citrate cycle (TCA cycle),29,Late_down,5,0.04200083018321375,0.5280104365889728
+mtu03430,Mismatch repair,15,Late_down,3,0.07547633259578916,0.8008435492456686
+mtu00720,Other carbon fixation pathways,36,Late_down,5,0.09133969676498607,0.8008435492456686
+mtu00650,Butanoate metabolism,37,Late_down,5,0.10010544365570857,0.8008435492456686
+mtu01232,Nucleotide metabolism,37,Late_down,5,0.10010544365570857,0.8008435492456686
+mtu02010,ABC transporters,84,Late_down,9,0.11034199117682457,0.8091746019633801
+mtu00564,Glycerophospholipid metabolism,19,Late_down,3,0.1322368068595369,0.8951414618184036
+mtu00562,Inositol phosphate metabolism,10,Late_down,2,0.14259448984513304,0.8963082218836934
+mtu00983,Drug metabolism - other enzymes,11,Late_down,2,0.16686518764510752,0.9177585320480913
+mtu04146,Peroxisome,11,Late_down,2,0.16686518764510752,0.9177585320480913
+mtu03010,Ribosome,57,Late_down,6,0.1834403261931652,0.9375470030210448
+mtu03018,RNA degradation,12,Late_down,2,0.19177097789066824,0.9375470030210448
+mtu00410,beta-Alanine metabolism,13,Late_down,2,0.21711679976600914,0.9553139189704403
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Late_down,2,0.21711679976600914,0.9553139189704403
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Late_down,2,0.2684623025168681,1
+mtu00240,Pyrimidine metabolism,27,Late_down,3,0.2729017890152489,1
+mtu00860,Porphyrin metabolism,36,Late_down,3,0.44183082734352286,1
+mtu00230,Purine metabolism,51,Late_down,4,0.4540812743361068,1
+mtu00500,Starch and sucrose metabolism,23,Late_down,2,0.46592182105897306,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Late_down,2,0.46592182105897306,1
+mtu00052,Galactose metabolism,10,Late_down,1,0.5029279957593626,1
+mtu00521,Streptomycin biosynthesis,10,Late_down,1,0.5029279957593626,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Late_down,2,0.5104973651016842,1
+mtu01240,Biosynthesis of cofactors,131,Late_down,9,0.5280439817486688,1
+mtu00450,Selenocompound metabolism,11,Late_down,1,0.5365342765707882,1
+mtu00561,Glycerolipid metabolism,30,Late_down,2,0.610781136964883,1
+mtu00480,Glutathione metabolism,14,Late_down,1,0.6243660163338688,1
+mtu00627,Aminobenzoate degradation,14,Late_down,1,0.6243660163338688,1
+mtu01200,Carbon metabolism,95,Late_down,6,0.6270520259639114,1
+mtu01110,Biosynthesis of secondary metabolites,373,Late_down,24,0.6316693390019882,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Late_down,1,0.6497877101779403,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Late_down,1,0.6497877101779403,1
+mtu05152,Tuberculosis,34,Late_down,2,0.6791832226619781,1
+mtu00074,Mycolic acid biosynthesis,36,Late_down,2,0.7095513536697304,1
+mtu00030,Pentose phosphate pathway,19,Late_down,1,0.7354439262457009,1
+mtu00550,Peptidoglycan biosynthesis,19,Late_down,1,0.7354439262457009,1
+mtu01230,Biosynthesis of amino acids,110,Late_down,6,0.7627401234650709,1
+mtu00360,Phenylalanine metabolism,21,Late_down,1,0.7700872519988896,1
+mtu00680,Methane metabolism,21,Late_down,1,0.7700872519988896,1
+mtu00310,Lysine degradation,22,Late_down,1,0.7856745569481175,1
+mtu00910,Nitrogen metabolism,22,Late_down,1,0.7856745569481175,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Late_down,1,0.8002087722158059,1
+mtu00900,Terpenoid backbone biosynthesis,23,Late_down,1,0.8002087722158059,1
+mtu00362,Benzoate degradation,24,Late_down,1,0.8137607967782367,1
+mtu00380,Tryptophan metabolism,24,Late_down,1,0.8137607967782367,1
+mtu02024,Quorum sensing,24,Late_down,1,0.8137607967782367,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Late_down,1,0.84916325501516,1
+mtu00640,Propanoate metabolism,30,Late_down,1,0.877856297740025,1
+mtu01120,Microbial metabolism in diverse environments,234,Late_down,12,0.8779585296340591,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Late_down,1,0.8938939267844754,1
+mtu00071,Fatty acid degradation,33,Late_down,1,0.9011076324216547,1
+mtu00270,Cysteine and methionine metabolism,35,Late_down,1,0.9141018681661588,1
+mtu01212,Fatty acid metabolism,35,Late_down,1,0.9141018681661588,1
+mtu00984,Steroid degradation,41,Late_down,1,0.9437330612962384,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Late_down,1,0.9511409210584651,1
+mtu00620,Pyruvate metabolism,43,Late_down,1,0.9511409210584651,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Late_down,0,1,1
+mtu00051,Fructose and mannose metabolism,15,Late_down,0,1,1
+mtu00061,Fatty acid biosynthesis,13,Late_down,0,1,1
+mtu00220,Arginine biosynthesis,23,Late_down,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Late_down,0,1,1
+mtu00300,Lysine biosynthesis,13,Late_down,0,1,1
+mtu00330,Arginine and proline metabolism,18,Late_down,0,1,1
+mtu00340,Histidine metabolism,21,Late_down,0,1,1
+mtu00350,Tyrosine metabolism,10,Late_down,0,1,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Late_down,0,1,1
+mtu00670,One carbon pool by folate,19,Late_down,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Late_down,0,1,1
+mtu00730,Thiamine metabolism,11,Late_down,0,1,1
+mtu00785,Lipoic acid metabolism,12,Late_down,0,1,1
+mtu00790,Folate biosynthesis,27,Late_down,0,1,1
+mtu00920,Sulfur metabolism,21,Late_down,0,1,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Late_down,0,1,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Late_down,0,1,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Late_down,0,1,1
+mtu01220,Degradation of aromatic compounds,10,Late_down,0,1,1
+mtu02020,Two-component system,61,Late_down,0,1,1
+mtu03060,Protein export,17,Late_down,0,1,1
+mtu03070,Bacterial secretion system,14,Late_down,0,1,1
+mtu03410,Base excision repair,15,Late_down,0,1,1
+mtu03420,Nucleotide excision repair,10,Late_down,0,1,1
+mtu04122,Sulfur relay system,22,Late_down,0,1,1
+mtu01220,Degradation of aromatic compounds,10,Late_up,3,0.023549158362425517,0.7074982686398763
+mtu00450,Selenocompound metabolism,11,Late_up,3,0.03084496953268958,0.7074982686398763
+mtu00360,Phenylalanine metabolism,21,Late_up,4,0.044327086559550255,0.7074982686398763
+mtu00920,Sulfur metabolism,21,Late_up,4,0.044327086559550255,0.7074982686398763
+mtu02010,ABC transporters,84,Late_up,10,0.04567256093333442,0.7074982686398763
+mtu00984,Steroid degradation,41,Late_up,6,0.04823851831635521,0.7074982686398763
+mtu00362,Benzoate degradation,24,Late_up,4,0.06759418108541816,0.8497554193595426
+mtu00052,Galactose metabolism,10,Late_up,2,0.1356444896760948,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Late_up,5,0.14688712645814678,1
+mtu03060,Protein export,17,Late_up,2,0.30677006353212966,1
+mtu00561,Glycerolipid metabolism,30,Late_up,3,0.3126822253989031,1
+mtu00330,Arginine and proline metabolism,18,Late_up,2,0.3314750286610746,1
+mtu00340,Histidine metabolism,21,Late_up,2,0.4037938565149689,1
+mtu00500,Starch and sucrose metabolism,23,Late_up,2,0.44990933498535624,1
+mtu00900,Terpenoid backbone biosynthesis,23,Late_up,2,0.44990933498535624,1
+mtu00380,Tryptophan metabolism,24,Late_up,2,0.4722045623504999,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Late_up,2,0.4722045623504999,1
+mtu00521,Streptomycin biosynthesis,10,Late_up,1,0.4920797516653338,1
+mtu00562,Inositol phosphate metabolism,10,Late_up,1,0.4920797516653338,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Late_up,1,0.4920797516653338,1
+mtu03420,Nucleotide excision repair,10,Late_up,1,0.4920797516653338,1
+mtu00983,Drug metabolism - other enzymes,11,Late_up,1,0.5253943996388486,1
+mtu04146,Peroxisome,11,Late_up,1,0.5253943996388486,1
+mtu00620,Pyruvate metabolism,43,Late_up,3,0.541252990146817,1
+mtu01120,Microbial metabolism in diverse environments,234,Late_up,15,0.5740877316224664,1
+mtu00020,Citrate cycle (TCA cycle),29,Late_up,2,0.5750329837316648,1
+mtu00410,beta-Alanine metabolism,13,Late_up,1,0.5856336865510998,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Late_up,1,0.5856336865510998,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Late_up,2,0.611889727648661,1
+mtu00480,Glutathione metabolism,14,Late_up,1,0.6128326871814243,1
+mtu03070,Bacterial secretion system,14,Late_up,1,0.6128326871814243,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Late_up,1,0.6382527632755728,1
+mtu03410,Base excision repair,15,Late_up,1,0.6382527632755728,1
+mtu00071,Fatty acid degradation,33,Late_up,2,0.6462647414896926,1
+mtu00230,Purine metabolism,51,Late_up,3,0.6585165138291734,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Late_up,2,0.6781934813056654,1
+mtu01212,Fatty acid metabolism,35,Late_up,2,0.6781934813056654,1
+mtu00720,Other carbon fixation pathways,36,Late_up,2,0.6932602166231434,1
+mtu00650,Butanoate metabolism,37,Late_up,2,0.7077421225569712,1
+mtu00550,Peptidoglycan biosynthesis,19,Late_up,1,0.7243523788783015,1
+mtu00564,Glycerophospholipid metabolism,19,Late_up,1,0.7243523788783015,1
+mtu00310,Lysine degradation,22,Late_up,1,0.775231771284339,1
+mtu00220,Arginine biosynthesis,23,Late_up,1,0.7900191547524746,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Late_up,1,0.7900191547524746,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Late_up,1,0.7900191547524746,1
+mtu00640,Propanoate metabolism,30,Late_up,1,0.8696605148029903,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Late_up,1,0.8862808359935057,1
+mtu01110,Biosynthesis of secondary metabolites,373,Late_up,19,0.9065753184474474,1
+mtu00270,Cysteine and methionine metabolism,35,Late_up,1,0.9073358381224451,1
+mtu00074,Mycolic acid biosynthesis,36,Late_up,1,0.9134522844509966,1
+mtu02020,Two-component system,61,Late_up,2,0.9166539905804734,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Late_up,1,0.9294916989470343,1
+mtu01100,Metabolic pathways,699,Late_up,36,0.9607769184256514,1
+mtu00190,Oxidative phosphorylation,49,Late_up,1,0.964435692385776,1
+mtu01230,Biosynthesis of amino acids,110,Late_up,3,0.9789756523500515,1
+mtu01200,Carbon metabolism,95,Late_up,2,0.9883322320069587,1
+mtu01240,Biosynthesis of cofactors,131,Late_up,3,0.9933138916213554,1
+mtu00030,Pentose phosphate pathway,19,Late_up,0,1,1
+mtu00051,Fructose and mannose metabolism,15,Late_up,0,1,1
+mtu00061,Fatty acid biosynthesis,13,Late_up,0,1,1
+mtu00240,Pyrimidine metabolism,27,Late_up,0,1,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Late_up,0,1,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Late_up,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Late_up,0,1,1
+mtu00300,Lysine biosynthesis,13,Late_up,0,1,1
+mtu00350,Tyrosine metabolism,10,Late_up,0,1,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Late_up,0,1,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Late_up,0,1,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Late_up,0,1,1
+mtu00627,Aminobenzoate degradation,14,Late_up,0,1,1
+mtu00670,One carbon pool by folate,19,Late_up,0,1,1
+mtu00680,Methane metabolism,21,Late_up,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Late_up,0,1,1
+mtu00730,Thiamine metabolism,11,Late_up,0,1,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Late_up,0,1,1
+mtu00785,Lipoic acid metabolism,12,Late_up,0,1,1
+mtu00790,Folate biosynthesis,27,Late_up,0,1,1
+mtu00860,Porphyrin metabolism,36,Late_up,0,1,1
+mtu00910,Nitrogen metabolism,22,Late_up,0,1,1
+mtu01232,Nucleotide metabolism,37,Late_up,0,1,1
+mtu02024,Quorum sensing,24,Late_up,0,1,1
+mtu03010,Ribosome,57,Late_up,0,1,1
+mtu03018,RNA degradation,12,Late_up,0,1,1
+mtu03030,DNA replication,15,Late_up,0,1,1
+mtu03430,Mismatch repair,15,Late_up,0,1,1
+mtu03440,Homologous recombination,30,Late_up,0,1,1
+mtu04122,Sulfur relay system,22,Late_up,0,1,1
+mtu05152,Tuberculosis,34,Late_up,0,1,1
+mtu00074,Mycolic acid biosynthesis,36,Sustained_down,5,8.429980737344791e-4,0.07418383048863417
+mtu02010,ABC transporters,84,Sustained_down,6,0.00812865520580377,0.3576608290553659
+mtu01110,Biosynthesis of secondary metabolites,373,Sustained_down,13,0.047521245870395815,1
+mtu01230,Biosynthesis of amino acids,110,Sustained_down,5,0.08175861812495852,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Sustained_down,2,0.09686234414772897,1
+mtu03010,Ribosome,57,Sustained_down,3,0.1184049014861469,1
+mtu02020,Two-component system,61,Sustained_down,3,0.13738334106957853,1
+mtu05152,Tuberculosis,34,Sustained_down,2,0.16078223393523547,1
+mtu00270,Cysteine and methionine metabolism,35,Sustained_down,2,0.1683036237157326,1
+mtu01212,Fatty acid metabolism,35,Sustained_down,2,0.1683036237157326,1
+mtu00562,Inositol phosphate metabolism,10,Sustained_down,1,0.1925585865932562,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Sustained_down,2,0.1989325968594195,1
+mtu04146,Peroxisome,11,Sustained_down,1,0.20966884863315738,1
+mtu00061,Fatty acid biosynthesis,13,Sustained_down,1,0.2428217313024461,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Sustained_down,1,0.2745997814141252,1
+mtu00190,Oxidative phosphorylation,49,Sustained_down,2,0.2775404570858375,1
+mtu01200,Carbon metabolism,95,Sustained_down,3,0.32545996033283175,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Sustained_down,1,0.33425452059015326,1
+mtu00564,Glycerophospholipid metabolism,19,Sustained_down,1,0.33425452059015326,1
+mtu00670,One carbon pool by folate,19,Sustained_down,1,0.33425452059015326,1
+mtu00680,Methane metabolism,21,Sustained_down,1,0.3622371619017788,1
+mtu00920,Sulfur metabolism,21,Sustained_down,1,0.3622371619017788,1
+mtu00910,Nitrogen metabolism,22,Sustained_down,1,0.37578942054085074,1
+mtu00220,Arginine biosynthesis,23,Sustained_down,1,0.3890570543147801,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Sustained_down,1,0.40204597039616663,1
+mtu02024,Quorum sensing,24,Sustained_down,1,0.40204597039616663,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Sustained_down,1,0.4393976818694416,1
+mtu00020,Citrate cycle (TCA cycle),29,Sustained_down,1,0.4630081931016854,1
+mtu00561,Glycerolipid metabolism,30,Sustained_down,1,0.47444223918012884,1
+mtu00071,Fatty acid degradation,33,Sustained_down,1,0.507320539838934,1
+mtu00720,Other carbon fixation pathways,36,Sustained_down,1,0.5381649753390292,1
+mtu00860,Porphyrin metabolism,36,Sustained_down,1,0.5381649753390292,1
+mtu00650,Butanoate metabolism,37,Sustained_down,1,0.5480162049153423,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Sustained_down,1,0.6029105744079517,1
+mtu00620,Pyruvate metabolism,43,Sustained_down,1,0.6029105744079517,1
+mtu01120,Microbial metabolism in diverse environments,234,Sustained_down,4,0.7387315906393925,1
+mtu01100,Metabolic pathways,699,Sustained_down,13,0.7393498392694162,1
+mtu01240,Biosynthesis of cofactors,131,Sustained_down,1,0.9419238902793119,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Sustained_down,0,1,1
+mtu00030,Pentose phosphate pathway,19,Sustained_down,0,1,1
+mtu00051,Fructose and mannose metabolism,15,Sustained_down,0,1,1
+mtu00052,Galactose metabolism,10,Sustained_down,0,1,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Sustained_down,0,1,1
+mtu00230,Purine metabolism,51,Sustained_down,0,1,1
+mtu00240,Pyrimidine metabolism,27,Sustained_down,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Sustained_down,0,1,1
+mtu00300,Lysine biosynthesis,13,Sustained_down,0,1,1
+mtu00310,Lysine degradation,22,Sustained_down,0,1,1
+mtu00330,Arginine and proline metabolism,18,Sustained_down,0,1,1
+mtu00340,Histidine metabolism,21,Sustained_down,0,1,1
+mtu00350,Tyrosine metabolism,10,Sustained_down,0,1,1
+mtu00360,Phenylalanine metabolism,21,Sustained_down,0,1,1
+mtu00362,Benzoate degradation,24,Sustained_down,0,1,1
+mtu00380,Tryptophan metabolism,24,Sustained_down,0,1,1
+mtu00410,beta-Alanine metabolism,13,Sustained_down,0,1,1
+mtu00450,Selenocompound metabolism,11,Sustained_down,0,1,1
+mtu00480,Glutathione metabolism,14,Sustained_down,0,1,1
+mtu00500,Starch and sucrose metabolism,23,Sustained_down,0,1,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Sustained_down,0,1,1
+mtu00521,Streptomycin biosynthesis,10,Sustained_down,0,1,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Sustained_down,0,1,1
+mtu00550,Peptidoglycan biosynthesis,19,Sustained_down,0,1,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Sustained_down,0,1,1
+mtu00627,Aminobenzoate degradation,14,Sustained_down,0,1,1
+mtu00640,Propanoate metabolism,30,Sustained_down,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Sustained_down,0,1,1
+mtu00730,Thiamine metabolism,11,Sustained_down,0,1,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Sustained_down,0,1,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Sustained_down,0,1,1
+mtu00785,Lipoic acid metabolism,12,Sustained_down,0,1,1
+mtu00790,Folate biosynthesis,27,Sustained_down,0,1,1
+mtu00900,Terpenoid backbone biosynthesis,23,Sustained_down,0,1,1
+mtu00983,Drug metabolism - other enzymes,11,Sustained_down,0,1,1
+mtu00984,Steroid degradation,41,Sustained_down,0,1,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Sustained_down,0,1,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Sustained_down,0,1,1
+mtu01220,Degradation of aromatic compounds,10,Sustained_down,0,1,1
+mtu01232,Nucleotide metabolism,37,Sustained_down,0,1,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Sustained_down,0,1,1
+mtu03018,RNA degradation,12,Sustained_down,0,1,1
+mtu03030,DNA replication,15,Sustained_down,0,1,1
+mtu03060,Protein export,17,Sustained_down,0,1,1
+mtu03070,Bacterial secretion system,14,Sustained_down,0,1,1
+mtu03410,Base excision repair,15,Sustained_down,0,1,1
+mtu03420,Nucleotide excision repair,10,Sustained_down,0,1,1
+mtu03430,Mismatch repair,15,Sustained_down,0,1,1
+mtu03440,Homologous recombination,30,Sustained_down,0,1,1
+mtu04122,Sulfur relay system,22,Sustained_down,0,1,1
+mtu01053,Biosynthesis of siderophore group nonribosomal peptides,10,Sustained_up,5,8.339302753031923e-5,0.007338586422668093
+mtu00785,Lipoic acid metabolism,12,Sustained_up,3,0.023022946388064697,1
+mtu00640,Propanoate metabolism,30,Sustained_up,4,0.0727767588094701,1
+mtu05152,Tuberculosis,34,Sustained_up,4,0.10471008401921768,1
+mtu00790,Folate biosynthesis,27,Sustained_up,3,0.17191598045470055,1
+mtu00564,Glycerophospholipid metabolism,19,Sustained_up,2,0.26925118511636037,1
+mtu01210,2-Oxocarboxylic acid metabolism,35,Sustained_up,3,0.28611883050328335,1
+mtu00280,"Valine, leucine and isoleucine degradation",43,Sustained_up,3,0.40480982299930557,1
+mtu02020,Two-component system,61,Sustained_up,4,0.41137966374568036,1
+mtu00571,Lipoarabinomannan (LAM) biosynthesis,13,Sustained_up,1,0.5102204249112074,1
+mtu03070,Bacterial secretion system,14,Sustained_up,1,0.5364343279454978,1
+mtu00572,Arabinogalactan biosynthesis - Mycobacterium,15,Sustained_up,1,0.5612514800857892,1
+mtu03410,Base excision repair,15,Sustained_up,1,0.5612514800857892,1
+mtu00860,Porphyrin metabolism,36,Sustained_up,2,0.5802889855099207,1
+mtu03060,Protein export,17,Sustained_up,1,0.6069879747944427,1
+mtu00330,Arginine and proline metabolism,18,Sustained_up,1,0.6280439640144522,1
+mtu00030,Pentose phosphate pathway,19,Sustained_up,1,0.6479768961754573,1
+mtu00760,Nicotinate and nicotinamide metabolism,20,Sustained_up,1,0.6668464026257235,1
+mtu00340,Histidine metabolism,21,Sustained_up,1,0.6847089627277332,1
+mtu00310,Lysine degradation,22,Sustained_up,1,0.7016180697102073,1
+mtu00910,Nitrogen metabolism,22,Sustained_up,1,0.7016180697102073,1
+mtu04122,Sulfur relay system,22,Sustained_up,1,0.7016180697102073,1
+mtu00220,Arginine biosynthesis,23,Sustained_up,1,0.7176243878330406,1
+mtu00362,Benzoate degradation,24,Sustained_up,1,0.732775901318081,1
+mtu00380,Tryptophan metabolism,24,Sustained_up,1,0.732775901318081,1
+mtu00561,Glycerolipid metabolism,30,Sustained_up,1,0.8081175721630842,1
+mtu02010,ABC transporters,84,Sustained_up,3,0.8348950441692806,1
+mtu00071,Fatty acid degradation,33,Sustained_up,1,0.837433664008009,1
+mtu01240,Biosynthesis of cofactors,131,Sustained_up,5,0.8379064584589857,1
+mtu00074,Mycolic acid biosynthesis,36,Sustained_up,1,0.8622886740906307,1
+mtu01232,Nucleotide metabolism,37,Sustained_up,1,0.869702285338164,1
+mtu00630,Glyoxylate and dicarboxylate metabolism,39,Sustained_up,1,0.8833587289947826,1
+mtu00230,Purine metabolism,51,Sustained_up,1,0.9400462687943925,1
+mtu01200,Carbon metabolism,95,Sustained_up,1,0.9948692128155898,1
+mtu01110,Biosynthesis of secondary metabolites,373,Sustained_up,10,0.9968255703583028,1
+mtu01230,Biosynthesis of amino acids,110,Sustained_up,1,0.997795198126602,1
+mtu01100,Metabolic pathways,699,Sustained_up,22,0.9990335338054821,1
+mtu01120,Microbial metabolism in diverse environments,234,Sustained_up,2,0.9999729944736104,1
+mtu00010,Glycolysis / Gluconeogenesis,31,Sustained_up,0,1,1
+mtu00020,Citrate cycle (TCA cycle),29,Sustained_up,0,1,1
+mtu00051,Fructose and mannose metabolism,15,Sustained_up,0,1,1
+mtu00052,Galactose metabolism,10,Sustained_up,0,1,1
+mtu00061,Fatty acid biosynthesis,13,Sustained_up,0,1,1
+mtu00073,"Cutin, suberine and wax biosynthesis",15,Sustained_up,0,1,1
+mtu00190,Oxidative phosphorylation,49,Sustained_up,0,1,1
+mtu00240,Pyrimidine metabolism,27,Sustained_up,0,1,1
+mtu00250,"Alanine, aspartate and glutamate metabolism",27,Sustained_up,0,1,1
+mtu00260,"Glycine, serine and threonine metabolism",25,Sustained_up,0,1,1
+mtu00270,Cysteine and methionine metabolism,35,Sustained_up,0,1,1
+mtu00290,"Valine, leucine and isoleucine biosynthesis",13,Sustained_up,0,1,1
+mtu00300,Lysine biosynthesis,13,Sustained_up,0,1,1
+mtu00350,Tyrosine metabolism,10,Sustained_up,0,1,1
+mtu00360,Phenylalanine metabolism,21,Sustained_up,0,1,1
+mtu00400,"Phenylalanine, tyrosine and tryptophan biosynthesis",19,Sustained_up,0,1,1
+mtu00410,beta-Alanine metabolism,13,Sustained_up,0,1,1
+mtu00450,Selenocompound metabolism,11,Sustained_up,0,1,1
+mtu00480,Glutathione metabolism,14,Sustained_up,0,1,1
+mtu00500,Starch and sucrose metabolism,23,Sustained_up,0,1,1
+mtu00520,Amino sugar and nucleotide sugar metabolism,23,Sustained_up,0,1,1
+mtu00521,Streptomycin biosynthesis,10,Sustained_up,0,1,1
+mtu00541,Biosynthesis of various nucleotide sugars,15,Sustained_up,0,1,1
+mtu00550,Peptidoglycan biosynthesis,19,Sustained_up,0,1,1
+mtu00562,Inositol phosphate metabolism,10,Sustained_up,0,1,1
+mtu00620,Pyruvate metabolism,43,Sustained_up,0,1,1
+mtu00627,Aminobenzoate degradation,14,Sustained_up,0,1,1
+mtu00650,Butanoate metabolism,37,Sustained_up,0,1,1
+mtu00670,One carbon pool by folate,19,Sustained_up,0,1,1
+mtu00680,Methane metabolism,21,Sustained_up,0,1,1
+mtu00710,Carbon fixation by Calvin cycle,11,Sustained_up,0,1,1
+mtu00720,Other carbon fixation pathways,36,Sustained_up,0,1,1
+mtu00730,Thiamine metabolism,11,Sustained_up,0,1,1
+mtu00770,Pantothenate and CoA biosynthesis,23,Sustained_up,0,1,1
+mtu00900,Terpenoid backbone biosynthesis,23,Sustained_up,0,1,1
+mtu00920,Sulfur metabolism,21,Sustained_up,0,1,1
+mtu00970,Aminoacyl-tRNA biosynthesis,24,Sustained_up,0,1,1
+mtu00983,Drug metabolism - other enzymes,11,Sustained_up,0,1,1
+mtu00984,Steroid degradation,41,Sustained_up,0,1,1
+mtu01212,Fatty acid metabolism,35,Sustained_up,0,1,1
+mtu01220,Degradation of aromatic compounds,10,Sustained_up,0,1,1
+mtu01250,Biosynthesis of nucleotide sugars,32,Sustained_up,0,1,1
+mtu02024,Quorum sensing,24,Sustained_up,0,1,1
+mtu03010,Ribosome,57,Sustained_up,0,1,1
+mtu03018,RNA degradation,12,Sustained_up,0,1,1
+mtu03030,DNA replication,15,Sustained_up,0,1,1
+mtu03420,Nucleotide excision repair,10,Sustained_up,0,1,1
+mtu03430,Mismatch repair,15,Sustained_up,0,1,1
+mtu03440,Homologous recombination,30,Sustained_up,0,1,1
+mtu04146,Peroxisome,11,Sustained_up,0,1,1

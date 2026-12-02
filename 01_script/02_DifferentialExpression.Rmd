@@ -11,7 +11,6 @@ output:
 knitr::opts_chunk$set(echo = TRUE, 
                       message = FALSE, 
                       warning = FALSE,
-                      fig.path = "../02_figures/step2_", 
                       dpi = 150)
 ```
 
@@ -250,29 +249,55 @@ ggsave("../02_figures/step2_ma_plots.png",
 ```
 
 
-
-# LEFT OFF HERE
-
-
-**Heatmap of the top 20 DE genes at 48 h** (as in the example), across all treated samples. Batch-corrected values are shown so the experiment batch does not dominate.
+**Heatmap of the top 20 DE genes at each time point**
 
 ```{r top20-heatmap, fig.width = 8, fig.height = 7}
 meta_trt <- meta %>% filter(treatment != "DMSO") %>% droplevels()
-top20 <- res_all %>%
-  filter(time == "48h") %>%
-  slice_min(adj.P.Val, n = 20, with_ties = FALSE) %>%
-  pull(gene)
-
 trt_cols <- c(Control = "blue", Inhibitor = "red")
-heatmap.2(expr_bc[top20, meta_trt$sample], trace = "none",
-          ColSideColors = trt_cols[as.character(meta_trt$treatment)],
-          col = colorRampPalette(c("yellow", "red"))(250),
-          labCol = FALSE, margins = c(1, 12), density.info = "none",
-          key.xlab = "log2CPM", key.title = NA)
-legend("topright", legend = names(trt_cols), fill = trt_cols, xpd = TRUE, box.lwd = NA)
+
+# Draw the top 20 DE genes heatmap for one time point, using only that time point's samples
+draw_top20 <- function(tp) {
+  samp <- meta_trt %>% filter(time == tp)              # Filter to the 18 samples at this time point
+  top20 <- res_all %>%
+    filter(time == tp) %>%
+    slice_min(adj.P.Val, 
+              n = 20, 
+              with_ties = FALSE) %>%
+    pull(gene)
+  heatmap.2(expr_bc[top20, samp$sample], # Create heatmap 
+            trace = "none",
+            ColSideColors = trt_cols[as.character(samp$treatment)],
+            col = colorRampPalette(c("yellow", "red"))(250),
+            labCol = FALSE, 
+            margins = c(1, 12), 
+            density.info = "none",
+            key.xlab = "log2CPM", 
+            key.title = NA,
+            main = paste("Top 20 DE genes,", tp))
+  legend("topright", 
+         legend = names(trt_cols), 
+         fill = trt_cols, 
+         xpd = TRUE, 
+         box.lwd = NA)
+}
+
+# Loop over each time point and save as png
+for (tp in times) {
+  draw_top20(tp)                                      
+  png(here("02_figures", 
+           paste0("step2_top20_heatmap_", 
+                  tp, 
+                  ".png")),
+      width = 8, 
+      height = 7, 
+      units = "in", 
+      res = 150)   # open the file
+  draw_top20(tp)                                        
+  dev.off() # close file so it' is's written
+}
 ```
 
-## 4. Group DE genes by when they respond
+##### 4. Group DE genes by when they respond
 
 Each gene gets a call at each time point: 1 (up), -1 (down) or 0 (not DE). Each DE gene is then put in one group:
 
@@ -286,10 +311,18 @@ Each gene gets a call at each time point: 1 (up), -1 (down) or 0 (not DE). Each 
 Direction (up or down) is taken from the first time point where the gene is DE. Genes that switch direction are flagged as `mixed`.
 
 ```{r classify}
-pattern_levels <- c("Early", "Intermediate", "Late", "Sustained", "Not DE")
+# Set expression pattern levels
+pattern_levels <- c("Early", 
+                    "Intermediate", 
+                    "Late", 
+                    "Sustained", 
+                    "Not DE")
 
+# Combine directionality and log fold change information
 cls <- res_all %>%
-  mutate(call = case_when(status == "Up" ~ 1L, status == "Down" ~ -1L, TRUE ~ 0L)) %>%
+  mutate(call = case_when(status == "Up" ~ 1L, 
+                          status == "Down" ~ -1L, 
+                          TRUE ~ 0L)) %>%
   arrange(gene, time) %>%
   group_by(gene) %>%
   summarise(
@@ -312,45 +345,83 @@ cls <- res_all %>%
               pivot_wider(names_from = time, values_from = logFC, names_prefix = "logFC_"),
             by = "gene")
 
-cls %>% count(pattern, direction) %>% pivot_wider(names_from = direction, values_from = n, values_fill = 0)
+# Save results
 write_csv(cls, here("03_results", "step2_temporal_classes.csv"))
 ```
 
-**Fold changes of each group over time.** A "Late" gene may already have a smaller, non-significant change at 24 h; this heatmap shows it.
+**Fold changes of each group over time.** 
 
-```{r pattern-heatmap, fig.width = 5, fig.height = 8}
-de <- cls %>% filter(pattern != "Not DE") %>% droplevels()
-
-de_long <- de %>%
-  arrange(pattern, desc(logFC_48h)) %>%
-  mutate(gene = factor(gene, levels = rev(gene))) %>%   # keep this order top to bottom
-  pivot_longer(starts_with("logFC_"), names_to = "time", names_prefix = "logFC_",
+```{r logf2c-trajectories}
+# Format data to see how the logFC changes over time
+traj <- cls %>%
+  filter(pattern != "Not DE", direction %in% c("up", "down")) %>%
+  pivot_longer(starts_with("logFC_"), 
+               names_to = "time", 
+               names_prefix = "logFC_",
                values_to = "logFC") %>%
-  mutate(time = factor(time, levels = times))
+  mutate(time = factor(time, levels = times)) %>%
+  add_count(pattern, 
+            wt = n_distinct(gene) / n(), 
+            name = "n_genes") %>%   # genes per group
+  mutate(pattern_lab = paste0(pattern, " (n = ", round(n_genes), ")"),
+         pattern_lab = fct_reorder(pattern_lab, as.integer(pattern)))
 
-ggplot(de_long, aes(time, gene, fill = logFC)) +
-  geom_tile() +
-  scale_fill_gradient2(low = "steelblue", mid = "white", high = "firebrick",
-                       limits = c(-2, 2), oob = scales::squish, name = "log2FC") +
-  facet_grid(pattern ~ ., scales = "free_y", space = "free_y") +
-  labs(title = "log2FC of DE genes by response pattern", x = NULL, y = NULL) +
-  theme_minimal() +
-  theme(axis.text.y = element_blank(), panel.grid = element_blank(),
-        strip.text.y = element_text(angle = 0, hjust = 0))
+traj_median <- traj %>%
+  group_by(pattern_lab, 
+           direction, 
+           time) %>%
+  summarise(logFC = median(logFC), .groups = "drop")
+
+# Plot the trajectory of log2FC over time for each response group
+p_traj <- ggplot(traj, aes(time, 
+                           logFC, 
+                           color = direction)) +
+  geom_hline(yintercept = 0, 
+             linewidth = 0.3) +
+  geom_line(aes(group = gene),  # One line per gene
+            alpha = 0.08) +                        
+  geom_line(data = traj_median, 
+            aes(group = direction), 
+            linewidth = 1.3) +  # Group median
+  scale_color_manual(values = c(up = "firebrick", down = "steelblue")) +
+  coord_cartesian(ylim = c(-3, 4)) +
+  facet_wrap(~ pattern_lab, nrow = 1) +
+  labs(title = "Fold-change trajectories by response group",
+       subtitle = "Thin lines = individual genes; thick lines = group median",
+       x = NULL, y = "log2FC (inhibitor vs. control)", color = NULL) +
+  theme_bw()
+p_traj
+
+# Save png
+ggsave(here("02_figures", "step2_logFC_trajectories.png"), p_traj, width = 11, height = 4, dpi = 300)
 ```
 
-## 5. PCA and clustering of the DE genes
+
+
+##### 5. PCA and clustering of the DE genes
 
 ```{r pca-de, fig.width = 6.5, fig.height = 4.5}
+# Pull out differentially expressed genes plot them on a PCA
+de <- cls %>% filter(pattern != "Not DE") %>% droplevels()
 de_genes <- de$gene
 myPCA <- prcomp(t(expr_bc[de_genes, meta_trt$sample]))
-autoplot(myPCA, data = meta_trt, colour = "time", shape = "treatment", size = 2.5) +
+p_pca <- autoplot(myPCA, data = meta_trt, colour = "time", shape = "treatment", size = 2.5) +
   scale_colour_manual(values = c("12h" = "#8FD07A", "24h" = "#5B9E3B", "48h" = "#2F6A1F")) +
   ggtitle(paste("PCA of", length(de_genes), "DE genes (batch-corrected)")) +
   theme_bw()
+p_pca   # show in the report
+
+# Save png
+ggsave(here("02_figures", "step2_de_pca.png"), p_pca,
+       width = 6.5, 
+       height = 4.5, 
+       units = "in", 
+       dpi = 150)
 ```
 
+
 ```{r cluster-de, fig.width = 8, fig.height = 8}
+# Plot the log2CPM + response timing + clustering all in one plot
 z <- expr_bc[de_genes, meta_trt$sample]
 z <- z - rowMeans(z)                                 # center each gene
 time_cols <- c("12h" = "#8FD07A", "24h" = "#5B9E3B", "48h" = "#2F6A1F")
@@ -363,32 +434,32 @@ heatmap.2(pmax(pmin(z, 3), -3), trace = "none",
           labRow = FALSE, labCol = str_sub(meta_trt$treatment, 1, 3),
           cexCol = 0.6, margins = c(4, 9), density.info = "none",
           key.xlab = "centered log2CPM", key.title = NA)
-## legend in the empty right margin
+# Add legend to the empty right margin
 legend(x = grconvertX(0.995, "ndc"), y = grconvertY(0.45, "ndc"), xjust = 1, yjust = 0.5,
        legend = c(names(time_cols), names(pat_cols)), fill = c(time_cols, pat_cols),
        xpd = NA, bty = "n", cex = 0.75)
+
+# This feels overwhelming - don't save for now
 ```
 
-## 6. KEGG pathway enrichment
+##### 6. KEGG pathway enrichment
 
-**Gene sets.** KEGG pathways for *M. tuberculosis* H37Rv (KEGG code `mtu`) use Rv locus IDs, the same IDs as our data, so no ID conversion (biomaRt) is needed. They are downloaded once with limma's own KEGG functions and saved.
+**Gene sets.** KEGG pathways for *M. tuberculosis* H37Rv (KEGG code `mtu`) use Rv locus IDs, the same IDs as our data, so no ID conversion (biomaRt) is needed.
 
 ```{r kegg-sets}
-kegg_file <- here("data", "kegg_mtu.rds")
-if (!file.exists(kegg_file)) {
-  kegg <- list(gene.pathway  = getGeneKEGGLinks("mtu"),
-               pathway.names = getKEGGPathwayNames("mtu", remove.qualifier = TRUE))
-  saveRDS(kegg, kegg_file)
-}
-kegg <- readRDS(kegg_file)
-head(kegg$gene.pathway, 3)
-cat(sum(genes %in% kegg$gene.pathway$GeneID), "of", length(genes), "genes are in a KEGG pathway\n")
+# Pull kegg file and inspect it
+kegg <- readRDS(here("data", "kegg_mtu.rds"))
+head(kegg$gene.pathway, 5)
+cat(sum(genes %in% kegg$gene.pathway$GeneID), 
+    "of", 
+    length(genes), 
+    "genes are in a KEGG pathway\n")
 
-## kegga() returns one wide table with a count column and a P.<name> column per gene list;
-## this reshapes it to one row per pathway x gene list, with a BH-adjusted FDR
-tidy_kegga <- function(k, list_names) {
+# kegga() returns one wide table with a count column and a P.<name> column per gene list; this reshapes it to one row per pathway x gene list, with a BH-adjusted FDR
+tidy_kegga <- function(k, list_names, min_size = 10) {
   k %>%
     rownames_to_column("PathwayID") %>%
+    filter(N >= min_size) %>%                 # drop pathways with fewer than 10 measured genes
     rename_with(~ paste0("DE_", .x), all_of(list_names)) %>%
     rename_with(~ sub("^P\\.", "P_", .x), starts_with("P.")) %>%
     pivot_longer(matches("^(DE|P)_"), names_to = c(".value", "gene_list"),
@@ -400,9 +471,10 @@ tidy_kegga <- function(k, list_names) {
 }
 ```
 
-**Over-representation with `kegga` (as in the example).** For each time point, up- and down-regulated genes are tested against all 3,974 measured genes.
+**Over-representation with `kegga`.** For each time point, up- and down-regulated genes are tested against all 3,974 measured genes.
 
 ```{r kegga-time}
+# Run genes through kegga
 kegg_time <- times %>%
   set_names() %>%
   map(function(tp) {
@@ -415,76 +487,122 @@ kegg_time <- times %>%
   }) %>%
   bind_rows(.id = "time")
 
-## top 5 pathways per time point and direction
+# Top 5 pathways per time point and direction
 kegg_time %>%
-  group_by(time, gene_list) %>%
-  slice_min(P, n = 5, with_ties = FALSE) %>%
-  select(time, gene_list, Pathway, N, DE, P, FDR) %>%
+  group_by(time, 
+           gene_list) %>%
+  slice_min(P, 
+            n = 5, 
+            with_ties = FALSE) %>%
+  select(time, 
+         gene_list, 
+         Pathway, 
+         Genes_on_path = N, DE_genes_on_path = DE, 
+         P, 
+         Padj = FDR) %>%
   print(n = Inf)
 write_csv(kegg_time, here("03_results", "step2_kegga_by_time.csv"))
 ```
 
-**Over-representation per response group.** The same test, with one gene list per group and direction (e.g., Late_up).
+**Over-representation per response group.** Summarize gene sets by when their response time, direction, and the number of DE genes.
 
 ```{r kegga-pattern}
-sets <- de %>%
+# Filter
+de_lists <- de %>%
   mutate(set = paste(pattern, direction, sep = "_")) %>%
   group_by(set) %>%
   filter(n() >= 5) %>%                      # skip lists with fewer than 5 genes
   summarise(genes = list(gene)) %>%
   deframe()
 
-kegg_pat <- kegga(sets, universe = genes,
-                  gene.pathway = kegg$gene.pathway, pathway.names = kegg$pathway.names) %>%
-  tidy_kegga(names(sets))
+kegg_pat <- kegga(de_lists, 
+                  universe = genes,
+                  gene.pathway = kegg$gene.pathway, 
+                  pathway.names = kegg$pathway.names) %>%
+  tidy_kegga(names(de_lists))
 write_csv(kegg_pat, here("03_results", "step2_kegga_by_pattern.csv"))
-kegg_pat %>% filter(FDR < 0.05) %>% select(gene_list, Pathway, N, DE, P, FDR)
+kegg_pat %>% filter(FDR < 0.05) %>% select(gene_list, Pathway, 
+                                           Genes_on_path = N, 
+                                           DE_genes_on_path = DE, 
+                                           P, 
+                                           Padj = FDR)
 ```
 
-**GSEA per time point** (required by the project outline; the course example does not cover it). Unlike `kegga`, GSEA uses all genes, ranked by the limma t-statistic, so it needs no DE cutoff. A positive NES means the pathway is shifted up with the inhibitor.
+**GSEA per time point** Unlike `kegga`, GSEA uses all genes, ranked by the limma t-statistic, so it needs no DE cutoff. A positive NES means the pathway is shifted up with the inhibitor.
 
 ```{r gsea}
-pathways <- kegg$gene.pathway %>%
-  left_join(kegg$pathway.names, by = "PathwayID") %>%
-  filter(GeneID %in% genes) %>%
-  group_by(Description) %>%
-  summarise(genes = list(GeneID)) %>%
-  filter(lengths(genes) >= 10) %>%
-  deframe()
+# Define pathways: build a named list (one entry per KEGG pathway, each holding its genes)
+pathways <- kegg$gene.pathway %>%                            # one row per gene-pathway pair (GeneID, PathwayID)
+  left_join(kegg$pathway.names, by = "PathwayID") %>%        # add each pathway's readable name (Description)
+  filter(GeneID %in% genes) %>%                              # keep only genes measured in our data
+  group_by(Description) %>%                                  # one group per pathway
+  summarise(genes = list(GeneID)) %>%                        # collapse each pathway's genes into one vector
+  filter(lengths(genes) >= 10) %>%                           # drop pathways with fewer than 10 measured genes
+  deframe()                                                  # turn into a named list: names = pathways, values = genes
 
+# Run GSEA separately at each time point
 gsea <- times %>%
-  set_names() %>%
+  set_names() %>%                                            # name results 12h, 24h, 48h
   map(function(tp) {
-    stats <- res_all %>% filter(time == tp) %>% select(gene, t) %>% deframe()
-    fgsea(pathways, stats, minSize = 10, maxSize = 500) %>%
+    stats <- res_all %>%
+      filter(time == tp) %>%                                 # limma results for this time point
+      select(gene, t) %>%
+      deframe()                                              # named vector: names = genes, values = t-statistics (ranking)
+    fgsea(pathways, stats, minSize = 10, maxSize = 500) %>%  # test whether each pathway's genes sit near the top or bottom of the ranking
       as_tibble() %>%
-      mutate(leadingEdge = map_chr(leadingEdge, paste, collapse = ";"))
+      mutate(leadingEdge = map_chr(leadingEdge, paste, collapse = ";"))  # leading-edge genes (those driving the result) as one text string, so it can be saved to CSV
   }) %>%
-  bind_rows(.id = "time") %>%
-  arrange(time, padj)
+  bind_rows(.id = "time") %>%                                # stack the three time points; list names become "time"
+  arrange(time, padj)                                        # most significant pathways first within each time point
 write_csv(gsea, here("03_results", "step2_GSEA_KEGG_by_time.csv"))
 
-top_paths <- gsea %>% filter(padj < 0.05) %>% distinct(pathway) %>% pull(pathway)
+# Pathways significant at one or more time points (used for the GSEA dot plot)
+top_paths <- gsea %>%
+  filter(padj < 0.05) %>%                                    # significant after multiple-testing correction
+  distinct(pathway) %>%                                      # count each pathway once, even if significant at several time points
+  pull(pathway)
 cat(length(top_paths), "pathways significant (padj < 0.05) at >= 1 time point\n")
 ```
 
 ```{r gsea-plot, fig.width = 8, fig.height = 7}
+# Dot plot of significant pathways across time points (only if any were significant)
 if (length(top_paths) > 0) {
-  path_order <- gsea %>%                          # order pathways by their 48 h NES
-    filter(time == "48h", pathway %in% top_paths) %>%
-    arrange(NES) %>%
+
+  # Order pathways by their 48h NES, so the plot runs from most decreased (bottom) to most increased (top)
+  path_order <- gsea %>%
+    filter(time == "48h", pathway %in% top_paths) %>%       # 48h results for the significant pathways
+    arrange(NES) %>%                                        # lowest to highest NES
     pull(pathway)
+
+  # Plot data: all three time points for each significant pathway
   gp <- gsea %>%
-    filter(pathway %in% top_paths) %>%
-    mutate(pathway = factor(pathway, levels = path_order),
-           time    = factor(time, levels = times))
-  ggplot(gp, aes(time, pathway, color = NES, size = -log10(padj))) +
-    geom_point() +
-    geom_point(data = filter(gp, padj < 0.05), shape = 1, color = "black", stroke = 0.6) +
-    scale_color_gradient2(low = "steelblue", mid = "grey90", high = "firebrick", midpoint = 0) +
+    filter(pathway %in% top_paths) %>%                      # keep pathways significant at >= 1 time point
+    mutate(pathway = factor(pathway, levels = path_order),  # apply the 48h ordering to the y-axis
+           time    = factor(time, levels = times))          # keep 12h, 24h, 48h in time order on the x-axis
+
+  p_gsea <- ggplot(gp, aes(time, 
+                           pathway, 
+                           color = NES, 
+                           size = -log10(padj))) +  # one dot per pathway x time point
+    geom_point() +                                          # color = direction and strength; size = significance
+    geom_point(data = filter(gp, padj < 0.05),              # add a black ring around dots that are significant
+               shape = 1, 
+               color = "black", 
+               stroke = 0.6) +
+    scale_color_gradient2(low = "steelblue", 
+                          mid = "grey90", 
+                          high = "firebrick",
+                          midpoint = 0) +                   # blue = lower with inhibitor, red = higher, grey = no change
     labs(title = "KEGG GSEA: inhibitor vs. control", subtitle = "Black ring = padj < 0.05",
          x = NULL, y = NULL, size = "-log10 padj") +
     theme_bw()
+  p_gsea                                                    # show in the report
+
+  # Save png (taller when there are more pathways)
+  ggsave(here("02_figures", "step2_GSEA_KEGG_dotplot.png"), p_gsea,
+         width = 8, 
+         height = max(4, 0.3 * length(top_paths) + 2), 
+         dpi = 300)
 }
 ```
 
