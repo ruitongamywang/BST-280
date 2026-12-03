@@ -16,13 +16,13 @@ knitr::opts_chunk$set(echo = TRUE,
 
 **Question:** Which genes are differentially expressed in response to PknA/PknB inhibition at 12, 24, and 48 hours and is this differential expression time-dependent or sustained across all time points?
 
-**Approach:** At each time point, the inhibitor (T4) group is compared with the inactive control (T10) group using limma and controlling for replicates. Significant genes are then grouped by when they first respond, and KEGG pathways are tested with `kegga` and GSEA.
+**Approach:** At each time point, the inhibitor (T4) group is compared with the inactive control (T10) group using limma and controlling for replicates. Significant genes are then grouped by when they first respond, and KEGG pathways are tested with GSEA.
 
 **Analysis considerations:**   
 - Because only log2CPM counts were provided, `eBayes(fit, trend = TRUE)` is used in place of `voom` as the latter approach requires raw count.  
 - Filtering genes with CPM < 1 was not necessary, as the 3,974 genes were already filtered by the authors.  
 - One model per time point was employed to allow for 3 comparisons at each of the three time points.    
-- An `org.*.eg.db` package for *M. tuberculosis* could not be located, preventing the use of `goana` for gene ontology enrichment. KEGG is used instead for pathway enrichment. 
+- GO enrichment wasn't possible without an M. tuberculosis annotation package, so KEGG pathways were used.
 - To account for correlation between replicates, replicates from the same experiment and treatment were modeled as correlated using limma's `duplicateCorrelation` (consensus correlation 0.38–0.55 across time points). Treating each replicate as independent would otherwise constitute pseudoreplication.    
 - A minimum log-fold change of 0.5 was selected (rather than a more standard value of 2) because the effects observed here are relatively small (median |log2FC| at 48 h is about 0.4). With an FDR of 0.05 alone, about 75% of genes are DE at 48 hours. With a minimum log-fold change cutoff of 1, only about a dozen genes respond early, too few for enrichment tests. 0.5 sits between the two.
 
@@ -33,7 +33,7 @@ knitr::opts_chunk$set(echo = TRUE,
 **One-time install** (run in the console, not in this file):
 
 ```r
-install.packages(c("BiocManager", "here", "ggplot2", "ggfortify", "gplots"))
+install.packages(c("BiocManager", "here", "tidyverse", "ggrepel", "ggfortify", "gplots"))
 BiocManager::install(c("limma", "SummarizedExperiment", "fgsea"))
 ```
 
@@ -50,6 +50,10 @@ library(gplots)
 library(fgsea)
 library(ggrepel)
 library(tidyverse)
+
+# Create results folder if needed 
+dir.create(here("02_figures"), showWarnings = FALSE)
+dir.create(here("03_results"), showWarnings = FALSE)
 
 # Global analysis settings
 FDR_CUT <- 0.05   # false positive rate (adjusted p-value cutoff)
@@ -351,7 +355,7 @@ write_csv(cls, here("03_results", "step2_temporal_classes.csv"))
 
 **Fold changes of each group over time.** 
 
-```{r logf2c-trajectories}
+```{r logf2c-trajectories, fig.width = 11, fig.height = 4}
 # Format data to see how the logFC changes over time
 traj <- cls %>%
   filter(pattern != "Not DE", direction %in% c("up", "down")) %>%
@@ -403,6 +407,11 @@ ggsave(here("02_figures", "step2_logFC_trajectories.png"), p_traj, width = 11, h
 ```{r pca-de, fig.width = 6.5, fig.height = 4.5}
 # Pull out differentially expressed genes plot them on a PCA
 de <- cls %>% filter(pattern != "Not DE") %>% droplevels()
+
+# Save DE genes as a result
+write_csv(de, here("03_results", "step2_de_genes.csv"))
+
+# Pull out gene names
 de_genes <- de$gene
 myPCA <- prcomp(t(expr_bc[de_genes, meta_trt$sample]))
 p_pca <- autoplot(myPCA, data = meta_trt, colour = "time", shape = "treatment", size = 2.5) +
@@ -420,8 +429,9 @@ ggsave(here("02_figures", "step2_de_pca.png"), p_pca,
 ```
 
 
+
 ```{r cluster-de, fig.width = 8, fig.height = 8}
-# Plot the log2CPM + response timing + clustering all in one plot
+# Create a plot of the clustering of genes by pattern and timepoint 
 z <- expr_bc[de_genes, meta_trt$sample]
 z <- z - rowMeans(z)                                 # center each gene
 time_cols <- c("12h" = "#8FD07A", "24h" = "#5B9E3B", "48h" = "#2F6A1F")
@@ -434,13 +444,14 @@ heatmap.2(pmax(pmin(z, 3), -3), trace = "none",
           labRow = FALSE, labCol = str_sub(meta_trt$treatment, 1, 3),
           cexCol = 0.6, margins = c(4, 9), density.info = "none",
           key.xlab = "centered log2CPM", key.title = NA)
-# Add legend to the empty right margin
+# Legend in the empty right margin
 legend(x = grconvertX(0.995, "ndc"), y = grconvertY(0.45, "ndc"), xjust = 1, yjust = 0.5,
        legend = c(names(time_cols), names(pat_cols)), fill = c(time_cols, pat_cols),
        xpd = NA, bty = "n", cex = 0.75)
 
-# This feels overwhelming - don't save for now
+# Note that this figure is quite hard to interpret so I am leaving it out of the analysis write up for now
 ```
+
 
 ##### 6. KEGG pathway enrichment
 
@@ -448,84 +459,19 @@ legend(x = grconvertX(0.995, "ndc"), y = grconvertY(0.45, "ndc"), xjust = 1, yju
 
 ```{r kegg-sets}
 # Pull kegg file and inspect it
-kegg <- readRDS(here("data", "kegg_mtu.rds"))
+kegg_file <- here("data", "kegg_mtu.rds")
+if (!file.exists(kegg_file)) {
+  kegg <- list(gene.pathway  = getGeneKEGGLinks("mtu"),
+               pathway.names = getKEGGPathwayNames("mtu", remove.qualifier = TRUE))
+  saveRDS(kegg, kegg_file)
+}
+kegg <- readRDS(kegg_file)
 head(kegg$gene.pathway, 5)
 cat(sum(genes %in% kegg$gene.pathway$GeneID), 
     "of", 
     length(genes), 
     "genes are in a KEGG pathway\n")
 
-# kegga() returns one wide table with a count column and a P.<name> column per gene list; this reshapes it to one row per pathway x gene list, with a BH-adjusted FDR
-tidy_kegga <- function(k, list_names, min_size = 10) {
-  k %>%
-    rownames_to_column("PathwayID") %>%
-    filter(N >= min_size) %>%                 # drop pathways with fewer than 10 measured genes
-    rename_with(~ paste0("DE_", .x), all_of(list_names)) %>%
-    rename_with(~ sub("^P\\.", "P_", .x), starts_with("P.")) %>%
-    pivot_longer(matches("^(DE|P)_"), names_to = c(".value", "gene_list"),
-                 names_pattern = "^(DE|P)_(.*)$") %>%
-    group_by(gene_list) %>%
-    mutate(FDR = p.adjust(P, method = "BH")) %>%
-    ungroup() %>%
-    arrange(gene_list, P)
-}
-```
-
-**Over-representation with `kegga`.** For each time point, up- and down-regulated genes are tested against all 3,974 measured genes.
-
-```{r kegga-time}
-# Run genes through kegga
-kegg_time <- times %>%
-  set_names() %>%
-  map(function(tp) {
-    r <- res_all %>% filter(time == tp)
-    kegga(list(Up   = r %>% filter(status == "Up")   %>% pull(gene),
-               Down = r %>% filter(status == "Down") %>% pull(gene)),
-          universe = genes,
-          gene.pathway = kegg$gene.pathway, pathway.names = kegg$pathway.names) %>%
-      tidy_kegga(c("Up", "Down"))
-  }) %>%
-  bind_rows(.id = "time")
-
-# Top 5 pathways per time point and direction
-kegg_time %>%
-  group_by(time, 
-           gene_list) %>%
-  slice_min(P, 
-            n = 5, 
-            with_ties = FALSE) %>%
-  select(time, 
-         gene_list, 
-         Pathway, 
-         Genes_on_path = N, DE_genes_on_path = DE, 
-         P, 
-         Padj = FDR) %>%
-  print(n = Inf)
-write_csv(kegg_time, here("03_results", "step2_kegga_by_time.csv"))
-```
-
-**Over-representation per response group.** Summarize gene sets by when their response time, direction, and the number of DE genes.
-
-```{r kegga-pattern}
-# Filter
-de_lists <- de %>%
-  mutate(set = paste(pattern, direction, sep = "_")) %>%
-  group_by(set) %>%
-  filter(n() >= 5) %>%                      # skip lists with fewer than 5 genes
-  summarise(genes = list(gene)) %>%
-  deframe()
-
-kegg_pat <- kegga(de_lists, 
-                  universe = genes,
-                  gene.pathway = kegg$gene.pathway, 
-                  pathway.names = kegg$pathway.names) %>%
-  tidy_kegga(names(de_lists))
-write_csv(kegg_pat, here("03_results", "step2_kegga_by_pattern.csv"))
-kegg_pat %>% filter(FDR < 0.05) %>% select(gene_list, Pathway, 
-                                           Genes_on_path = N, 
-                                           DE_genes_on_path = DE, 
-                                           P, 
-                                           Padj = FDR)
 ```
 
 **GSEA per time point** Unlike `kegga`, GSEA uses all genes, ranked by the limma t-statistic, so it needs no DE cutoff. A positive NES means the pathway is shifted up with the inhibitor.
@@ -561,7 +507,10 @@ top_paths <- gsea %>%
   filter(padj < 0.05) %>%                                    # significant after multiple-testing correction
   distinct(pathway) %>%                                      # count each pathway once, even if significant at several time points
   pull(pathway)
+top_paths
+
 cat(length(top_paths), "pathways significant (padj < 0.05) at >= 1 time point\n")
+
 ```
 
 ```{r gsea-plot, fig.width = 8, fig.height = 7}
@@ -604,14 +553,8 @@ if (length(top_paths) > 0) {
          height = max(4, 0.3 * length(top_paths) + 2), 
          dpi = 300)
 }
+p_gsea
 ```
-
-## 7. What to look for
-
-- **DE counts** should grow from 12 h to 48 h, since the inhibitor effect grows over time in the Step 1 PCA.
-- **Response groups:** Early genes are the most likely to be direct targets of PknA/PknB signaling.
-- **Pathways:** the paper reports the inhibitor raising stress-response genes (e.g., mycobactin, ESX-1) and lowering oxidative phosphorylation / NADH dehydrogenase. The enrichment results show *when* each change starts.
-- **Hand-off to Step 3:** `03_results/step2_temporal_classes.csv` provides the gene groups that are tested for enrichment of transcription factor targets.
 
 ```{r session}
 sessionInfo()
