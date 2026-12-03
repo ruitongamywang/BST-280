@@ -360,10 +360,10 @@ traj <- cls %>%
                names_prefix = "logFC_",
                values_to = "logFC") %>%
   mutate(time = factor(time, levels = times)) %>%
-  add_count(pattern, 
-            wt = n_distinct(gene) / n(), 
-            name = "n_genes") %>%   # genes per group
-  mutate(pattern_lab = paste0(pattern, " (n = ", round(n_genes), ")"),
+  group_by(pattern) %>%
+  mutate(n_genes = n_distinct(gene)) %>%   # genes per group (each gene has 3 rows, one per time point)
+  ungroup() %>%
+  mutate(pattern_lab = paste0(pattern, " (n = ", n_genes, ")"),
          pattern_lab = fct_reorder(pattern_lab, as.integer(pattern)))
 
 traj_median <- traj %>%
@@ -379,7 +379,7 @@ p_traj <- ggplot(traj, aes(time,
   geom_hline(yintercept = 0, 
              linewidth = 0.3) +
   geom_line(aes(group = gene),  # One line per gene
-            alpha = 0.08) +                        
+            alpha = 0.3) +                        
   geom_line(data = traj_median, 
             aes(group = direction), 
             linewidth = 1.3) +  # Group median
@@ -407,7 +407,7 @@ de_genes <- de$gene
 myPCA <- prcomp(t(expr_bc[de_genes, meta_trt$sample]))
 p_pca <- autoplot(myPCA, data = meta_trt, colour = "time", shape = "treatment", size = 2.5) +
   scale_colour_manual(values = c("12h" = "#8FD07A", "24h" = "#5B9E3B", "48h" = "#2F6A1F")) +
-  ggtitle(paste("PCA of", length(de_genes), "DE genes (batch-corrected)")) +
+  ggtitle(paste("PCA of samples using", length(de_genes), "DE genes (batch-corrected)")) +
   theme_bw()
 p_pca   # show in the report
 
