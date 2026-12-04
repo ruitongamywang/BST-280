@@ -238,14 +238,6 @@ C48_indegree <- C48_panda_result$indegree
 I48_outdegree <- I48_panda_result$outdegree
 C48_outdegree <- C48_panda_result$outdegree
 
-# Save PANDA outputs for subsequent analysis
-saveRDS(I12_panda_result, here("03_results", "step3_I12_PANDA.rds"))
-saveRDS(C12_panda_result, here("03_results", "step3_C12_PANDA.rds"))
-saveRDS(I24_panda_result, here("03_results", "step3_I24_PANDA.rds"))
-saveRDS(C24_panda_result, here("03_results", "step3_C24_PANDA.rds"))
-saveRDS(I48_panda_result, here("03_results", "step3_I48_PANDA.rds"))
-saveRDS(C48_panda_result, here("03_results", "step3_C48_PANDA.rds"))
-
 #Brief check
 head(I12_net)
 ```
@@ -281,6 +273,49 @@ network_summary <- all_networks %>%
 knitr::kable(network_summary, digits = 3)
 write_csv(network_summary,
           here("03_results", "step3_network_summary.csv"))
+
+# Combine PANDA weighted out-degree (TFs) and in-degree (genes) across the six networks
+# (pandaPy returns two columns: node name, weighted degree = sum of edge weights)
+tidy_degree <- function(x, time, treatment, type) {
+  x %>%
+    as_tibble() %>%
+    setNames(c("node", "degree")) %>%
+    mutate(node = sub("^(reg_|tar_)", "", node),
+           time = time, treatment = treatment, type = type)
+}
+
+degree_df <- bind_rows(
+  tidy_degree(C12_outdegree, "12h", "Control", "Out-degree (TFs)"),
+  tidy_degree(I12_outdegree, "12h", "Inhibitor", "Out-degree (TFs)"),
+  tidy_degree(C24_outdegree, "24h", "Control", "Out-degree (TFs)"),
+  tidy_degree(I24_outdegree, "24h", "Inhibitor", "Out-degree (TFs)"),
+  tidy_degree(C48_outdegree, "48h", "Control", "Out-degree (TFs)"),
+  tidy_degree(I48_outdegree, "48h", "Inhibitor", "Out-degree (TFs)"),
+  tidy_degree(C12_indegree, "12h", "Control", "In-degree (genes)"),
+  tidy_degree(I12_indegree, "12h", "Inhibitor", "In-degree (genes)"),
+  tidy_degree(C24_indegree, "24h", "Control", "In-degree (genes)"),
+  tidy_degree(I24_indegree, "24h", "Inhibitor", "In-degree (genes)"),
+  tidy_degree(C48_indegree, "48h", "Control", "In-degree (genes)"),
+  tidy_degree(I48_indegree, "48h", "Inhibitor", "In-degree (genes)")
+)
+
+# Distribution of weighted degree in each network
+p_degree <- ggplot(degree_df, aes(time, 
+                                  degree, 
+                                  fill = treatment)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~ type, scales = "free_y") +
+  scale_fill_manual(values = c(Control = "steelblue", 
+                               Inhibitor = "firebrick")) +
+  labs(title = "Weighted degree distributions of the six PANDA networks",
+       x = NULL, y = "Weighted degree (sum of edge weights)", fill = NULL) +
+  theme_bw()
+p_degree
+
+ggsave(here("02_figures", "step3_network_degree.png"), p_degree,
+       width = 8, 
+       height = 4, 
+       dpi = 300)
 
 # Network visualization
 TOP_TF <- 5L # maximum candidate TFs per time

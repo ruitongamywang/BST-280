@@ -213,14 +213,14 @@ I12_panda_result <- pandaPy(
     ##    311066 rows removed from the initial 311930
     ## new case
     ## Calculating coexpression network ...
-    ##   Elapsed time: 0.02 sec.
+    ##   Elapsed time: 0.01 sec.
     ## Creating motif network ...
     ##   Elapsed time: 0.00 sec.
     ## Creating PPI network ...
     ##   Elapsed time: 0.00 sec.
     ## legacy /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_motif_prior.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/panda_inputs/expr_I12.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_ppi.txt False True False
     ## Normalizing networks ...
-    ##   Elapsed time: 0.09 sec.
+    ##   Elapsed time: 0.08 sec.
     ## Saving expression matrix and normalized networks ...
     ##   Elapsed time: 0.00 sec.
     ## Running PANDA algorithm ...
@@ -256,7 +256,7 @@ I12_panda_result <- pandaPy(
     ## step: 29, hamming: 0.0012723342599805126
     ## step: 30, hamming: 0.0010492271632145014
     ## step: 31, hamming: 0.0008646810611335063
-    ## Running panda took: 1.71 seconds!
+    ## Running panda took: 1.80 seconds!
 
 ``` r
 # Run PANDA for the 12h control network
@@ -275,7 +275,7 @@ C12_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## Loading PPI data ...
     ## Number of PPIs: 311930
-    ##   Elapsed time: 0.10 sec.
+    ##   Elapsed time: 0.09 sec.
     ## Remove expression not in motif:
     ##    0 rows removed from the initial 2501
     ## Remove motif not in expression data:
@@ -326,7 +326,7 @@ C12_panda_result <- pandaPy(
     ## step: 28, hamming: 0.0013454488599272528
     ## step: 29, hamming: 0.0011097195166883441
     ## step: 30, hamming: 0.0009146813902894227
-    ## Running panda took: 1.60 seconds!
+    ## Running panda took: 1.69 seconds!
 
 ``` r
 # Access PANDA regulatory networks
@@ -355,7 +355,7 @@ I24_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## Loading PPI data ...
     ## Number of PPIs: 311930
-    ##   Elapsed time: 0.09 sec.
+    ##   Elapsed time: 0.10 sec.
     ## Remove expression not in motif:
     ##    0 rows removed from the initial 2501
     ## Remove motif not in expression data:
@@ -364,7 +364,7 @@ I24_panda_result <- pandaPy(
     ##    311066 rows removed from the initial 311930
     ## new case
     ## Calculating coexpression network ...
-    ##   Elapsed time: 0.02 sec.
+    ##   Elapsed time: 0.01 sec.
     ## Creating motif network ...
     ##   Elapsed time: 0.00 sec.
     ## Creating PPI network ...
@@ -406,7 +406,7 @@ I24_panda_result <- pandaPy(
     ## step: 28, hamming: 0.0012304112788374356
     ## step: 29, hamming: 0.0010146133374290493
     ## step: 30, hamming: 0.000836119091792272
-    ## Running panda took: 1.63 seconds!
+    ## Running panda took: 1.75 seconds!
 
 ``` r
 # Run PANDA for the 24h control network
@@ -425,7 +425,7 @@ C24_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## Loading PPI data ...
     ## Number of PPIs: 311930
-    ##   Elapsed time: 0.09 sec.
+    ##   Elapsed time: 0.10 sec.
     ## Remove expression not in motif:
     ##    0 rows removed from the initial 2501
     ## Remove motif not in expression data:
@@ -441,7 +441,7 @@ C24_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## legacy /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_motif_prior.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/panda_inputs/expr_C24.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_ppi.txt False True False
     ## Normalizing networks ...
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.08 sec.
     ## Saving expression matrix and normalized networks ...
     ##   Elapsed time: 0.00 sec.
     ## Running PANDA algorithm ...
@@ -475,7 +475,7 @@ C24_panda_result <- pandaPy(
     ## step: 27, hamming: 0.0013911160313534135
     ## step: 28, hamming: 0.0011478005742493551
     ## step: 29, hamming: 0.0009463786146958608
-    ## Running panda took: 1.56 seconds!
+    ## Running panda took: 1.67 seconds!
 
 ``` r
 # Access PANDA regulatory networks
@@ -504,7 +504,7 @@ I48_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## Loading PPI data ...
     ## Number of PPIs: 311930
-    ##   Elapsed time: 0.09 sec.
+    ##   Elapsed time: 0.10 sec.
     ## Remove expression not in motif:
     ##    0 rows removed from the initial 2501
     ## Remove motif not in expression data:
@@ -520,7 +520,7 @@ I48_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## legacy /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_motif_prior.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/panda_inputs/expr_I48.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_ppi.txt False True False
     ## Normalizing networks ...
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.08 sec.
     ## Saving expression matrix and normalized networks ...
     ##   Elapsed time: 0.00 sec.
     ## Running PANDA algorithm ...
@@ -589,7 +589,7 @@ C48_panda_result <- pandaPy(
     ##   Elapsed time: 0.00 sec.
     ## legacy /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_motif_prior.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/panda_inputs/expr_C48.txt /Users/amywang/Library/CloudStorage/OneDrive-HarvardUniversity/Desktop/2026 Fall/BST 280/BST-280/data/tb_ppi.txt False True False
     ## Normalizing networks ...
-    ##   Elapsed time: 0.07 sec.
+    ##   Elapsed time: 0.08 sec.
     ## Saving expression matrix and normalized networks ...
     ##   Elapsed time: 0.00 sec.
     ## Running PANDA algorithm ...
@@ -623,7 +623,7 @@ C48_panda_result <- pandaPy(
     ## step: 27, hamming: 0.0014419016024399226
     ## step: 28, hamming: 0.001189549712775598
     ## step: 29, hamming: 0.000980691103337895
-    ## Running panda took: 1.57 seconds!
+    ## Running panda took: 1.67 seconds!
 
 ``` r
 # Access PANDA regulatory networks
@@ -635,14 +635,6 @@ C48_indegree <- C48_panda_result$indegree
 # Access TF-level weighted outdegree
 I48_outdegree <- I48_panda_result$outdegree
 C48_outdegree <- C48_panda_result$outdegree
-
-# Save PANDA outputs for subsequent analysis
-saveRDS(I12_panda_result, here("03_results", "step3_I12_PANDA.rds"))
-saveRDS(C12_panda_result, here("03_results", "step3_C12_PANDA.rds"))
-saveRDS(I24_panda_result, here("03_results", "step3_I24_PANDA.rds"))
-saveRDS(C24_panda_result, here("03_results", "step3_C24_PANDA.rds"))
-saveRDS(I48_panda_result, here("03_results", "step3_I48_PANDA.rds"))
-saveRDS(C48_panda_result, here("03_results", "step3_C48_PANDA.rds"))
 
 #Brief check
 head(I12_net)
@@ -706,6 +698,53 @@ knitr::kable(network_summary, digits = 3)
 ``` r
 write_csv(network_summary,
           here("03_results", "step3_network_summary.csv"))
+
+# Combine PANDA weighted out-degree (TFs) and in-degree (genes) across the six networks
+# (pandaPy returns two columns: node name, weighted degree = sum of edge weights)
+tidy_degree <- function(x, time, treatment, type) {
+  x %>%
+    as_tibble() %>%
+    setNames(c("node", "degree")) %>%
+    mutate(node = sub("^(reg_|tar_)", "", node),
+           time = time, treatment = treatment, type = type)
+}
+
+degree_df <- bind_rows(
+  tidy_degree(C12_outdegree, "12h", "Control", "Out-degree (TFs)"),
+  tidy_degree(I12_outdegree, "12h", "Inhibitor", "Out-degree (TFs)"),
+  tidy_degree(C24_outdegree, "24h", "Control", "Out-degree (TFs)"),
+  tidy_degree(I24_outdegree, "24h", "Inhibitor", "Out-degree (TFs)"),
+  tidy_degree(C48_outdegree, "48h", "Control", "Out-degree (TFs)"),
+  tidy_degree(I48_outdegree, "48h", "Inhibitor", "Out-degree (TFs)"),
+  tidy_degree(C12_indegree, "12h", "Control", "In-degree (genes)"),
+  tidy_degree(I12_indegree, "12h", "Inhibitor", "In-degree (genes)"),
+  tidy_degree(C24_indegree, "24h", "Control", "In-degree (genes)"),
+  tidy_degree(I24_indegree, "24h", "Inhibitor", "In-degree (genes)"),
+  tidy_degree(C48_indegree, "48h", "Control", "In-degree (genes)"),
+  tidy_degree(I48_indegree, "48h", "Inhibitor", "In-degree (genes)")
+)
+
+# Distribution of weighted degree in each network
+p_degree <- ggplot(degree_df, aes(time, 
+                                  degree, 
+                                  fill = treatment)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~ type, scales = "free_y") +
+  scale_fill_manual(values = c(Control = "steelblue", 
+                               Inhibitor = "firebrick")) +
+  labs(title = "Weighted degree distributions of the six PANDA networks",
+       x = NULL, y = "Weighted degree (sum of edge weights)", fill = NULL) +
+  theme_bw()
+p_degree
+```
+
+![](03_NetworkAnalysis_files/figure-gfm/panda%20description-1.png)<!-- -->
+
+``` r
+ggsave(here("02_figures", "step3_network_degree.png"), p_degree,
+       width = 8, 
+       height = 4, 
+       dpi = 300)
 
 # Network visualization
 TOP_TF <- 5L # maximum candidate TFs per time
@@ -909,7 +948,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012557185488997072
     ## step: 29, hamming: 0.0010355630326873428
     ## step: 30, hamming: 0.0008534453742602431
-    ## Running panda took: 1.73 seconds!
+    ## Running panda took: 1.70 seconds!
 
     ## Loading input data ...
     ##   Elapsed time: 0.00 sec.
@@ -920,7 +959,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.07 sec.
+    ##   Elapsed time: 0.06 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5696614003485984
     ## step: 1, hamming: 0.25824438721923076
@@ -953,7 +992,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001253949611543639
     ## step: 29, hamming: 0.0010340978439721984
     ## step: 30, hamming: 0.0008522328683406309
-    ##   Elapsed time: 1.71 sec.
+    ##   Elapsed time: 1.62 sec.
     ## Running LIONESS for sample 2:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -991,12 +1030,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012537290050550116
     ## step: 29, hamming: 0.001033916478457328
     ## step: 30, hamming: 0.0008520841263956783
-    ##   Elapsed time: 1.60 sec.
+    ##   Elapsed time: 1.71 sec.
     ## Running LIONESS for sample 3:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.569619434894771
     ## step: 1, hamming: 0.25824012316633566
@@ -1029,12 +1068,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012538493893065536
     ## step: 29, hamming: 0.0010340145841413806
     ## step: 30, hamming: 0.0008521639904440713
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.74 sec.
     ## Running LIONESS for sample 4:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5707447367648514
     ## step: 1, hamming: 0.25965807894738774
@@ -1067,7 +1106,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012650244348748315
     ## step: 29, hamming: 0.0010432578011120798
     ## step: 30, hamming: 0.0008598026172804348
-    ##   Elapsed time: 1.62 sec.
+    ##   Elapsed time: 1.69 sec.
     ## Running LIONESS for sample 5:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1105,7 +1144,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012636798016324934
     ## step: 29, hamming: 0.001042156877619564
     ## step: 30, hamming: 0.0008589009037599586
-    ##   Elapsed time: 1.62 sec.
+    ##   Elapsed time: 1.74 sec.
     ## Running LIONESS for sample 6:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1143,12 +1182,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001261632657988104
     ## step: 29, hamming: 0.0010404634620881723
     ## step: 30, hamming: 0.0008575006992544599
-    ##   Elapsed time: 1.66 sec.
+    ##   Elapsed time: 1.77 sec.
     ## Running LIONESS for sample 7:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.571874932391394
     ## step: 1, hamming: 0.2623101649823772
@@ -1181,7 +1220,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012710994168489537
     ## step: 29, hamming: 0.001048269667105957
     ## step: 30, hamming: 0.0008639352837845825
-    ##   Elapsed time: 1.62 sec.
+    ##   Elapsed time: 1.67 sec.
     ## Running LIONESS for sample 8:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1219,7 +1258,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001267905799779763
     ## step: 29, hamming: 0.0010456443133785617
     ## step: 30, hamming: 0.0008617768918155288
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.62 sec.
     ## Running LIONESS for sample 9:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1257,7 +1296,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012517797262404549
     ## step: 29, hamming: 0.0010323026927444555
     ## step: 30, hamming: 0.0008507491735532667
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.65 sec.
     ## Running LIONESS for sample 10:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1295,12 +1334,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012560687205563747
     ## step: 29, hamming: 0.0010358525286597437
     ## step: 30, hamming: 0.0008536844274485524
-    ##   Elapsed time: 1.63 sec.
+    ##   Elapsed time: 1.64 sec.
     ## Running LIONESS for sample 11:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5695298007820496
     ## step: 1, hamming: 0.2580703535102666
@@ -1333,7 +1372,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001252574000535227
     ## step: 29, hamming: 0.0010329597183435341
     ## step: 30, hamming: 0.0008512926365558805
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.65 sec.
     ## Running LIONESS for sample 12:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1371,7 +1410,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012547894873770511
     ## step: 29, hamming: 0.0010347949227450073
     ## step: 30, hamming: 0.0008528109082611366
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.69 sec.
     ## Running LIONESS for sample 13:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1409,7 +1448,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001255707761613972
     ## step: 29, hamming: 0.0010355595141946004
     ## step: 30, hamming: 0.0008534465131953105
-    ##   Elapsed time: 1.59 sec.
+    ##   Elapsed time: 1.63 sec.
     ## Running LIONESS for sample 14:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1447,12 +1486,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001253236932972667
     ## step: 29, hamming: 0.0010335107643930233
     ## step: 30, hamming: 0.0008517496043613899
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.62 sec.
     ## Running LIONESS for sample 15:
     ## Computing coexpression network:
-    ##   Elapsed time: 0.01 sec.
+    ##   Elapsed time: 0.02 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5691250701769948
     ## step: 1, hamming: 0.2577316308442754
@@ -1485,7 +1524,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012508878929765814
     ## step: 29, hamming: 0.0010315649609892964
     ## step: 30, hamming: 0.0008501392215955031
-    ##   Elapsed time: 1.59 sec.
+    ##   Elapsed time: 1.68 sec.
     ## Running LIONESS for sample 16:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1523,7 +1562,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012549959658209246
     ## step: 29, hamming: 0.001034965717330302
     ## step: 30, hamming: 0.0008529518040982691
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.62 sec.
     ## Running LIONESS for sample 17:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1561,7 +1600,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012530175470218418
     ## step: 29, hamming: 0.0010333258099090826
     ## step: 30, hamming: 0.0008515942662616402
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.66 sec.
     ## Running LIONESS for sample 18:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1599,12 +1638,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012508168713734628
     ## step: 29, hamming: 0.0010315062580565127
     ## step: 30, hamming: 0.0008500907873633142
-    ##   Elapsed time: 1.56 sec.
+    ##   Elapsed time: 1.67 sec.
     ## Running LIONESS for sample 19:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5703075226270685
     ## step: 1, hamming: 0.2595503282707924
@@ -1637,12 +1676,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012600395518719656
     ## step: 29, hamming: 0.0010391320342303056
     ## step: 30, hamming: 0.0008563905579218851
-    ##   Elapsed time: 1.59 sec.
+    ##   Elapsed time: 1.81 sec.
     ## Running LIONESS for sample 20:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5699306814588344
     ## step: 1, hamming: 0.25893225850001567
@@ -1675,12 +1714,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012575978862311005
     ## step: 29, hamming: 0.0010371159860093084
     ## step: 30, hamming: 0.0008547273318245775
-    ##   Elapsed time: 1.59 sec.
+    ##   Elapsed time: 1.83 sec.
     ## Running LIONESS for sample 21:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5700009633692684
     ## step: 1, hamming: 0.2590620999112449
@@ -1713,12 +1752,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012587620518351825
     ## step: 29, hamming: 0.0010380796064407558
     ## step: 30, hamming: 0.000855524280721214
-    ##   Elapsed time: 1.59 sec.
+    ##   Elapsed time: 1.78 sec.
     ## Running LIONESS for sample 22:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.570991316596738
     ## step: 1, hamming: 0.25969729083222437
@@ -1751,12 +1790,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012653495415713718
     ## step: 29, hamming: 0.0010435268500741826
     ## step: 30, hamming: 0.0008600248816866152
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.80 sec.
     ## Running LIONESS for sample 23:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5712301303908092
     ## step: 1, hamming: 0.25915491744931496
@@ -1789,12 +1828,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012607667252887559
     ## step: 29, hamming: 0.0010397400714658282
     ## step: 30, hamming: 0.0008568984562604307
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.79 sec.
     ## Running LIONESS for sample 24:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5698133282212041
     ## step: 1, hamming: 0.25800260613212445
@@ -1827,12 +1866,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012540178511095282
     ## step: 29, hamming: 0.001034160678897267
     ## step: 30, hamming: 0.0008522894204022007
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.77 sec.
     ## Running LIONESS for sample 25:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5692063476883052
     ## step: 1, hamming: 0.2587754506666814
@@ -1865,12 +1904,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001257065735052743
     ## step: 29, hamming: 0.0010366716305589237
     ## step: 30, hamming: 0.0008543573157298629
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.67 sec.
     ## Running LIONESS for sample 26:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.09 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.568866080743514
     ## step: 1, hamming: 0.25832698721425695
@@ -1903,7 +1942,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012554705815243153
     ## step: 29, hamming: 0.0010353549689296184
     ## step: 30, hamming: 0.0008532710451714904
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.68 sec.
     ## Running LIONESS for sample 27:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1941,7 +1980,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001255542049230136
     ## step: 29, hamming: 0.0010354124503546625
     ## step: 30, hamming: 0.0008533171900728149
-    ##   Elapsed time: 1.59 sec.
+    ##   Elapsed time: 1.65 sec.
     ## Running LIONESS for sample 28:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -1979,7 +2018,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001255749784918398
     ## step: 29, hamming: 0.0010355829800985019
     ## step: 30, hamming: 0.0008534573365952499
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.61 sec.
     ## Running LIONESS for sample 29:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2017,7 +2056,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001255735428924117
     ## step: 29, hamming: 0.0010355734181799105
     ## step: 30, hamming: 0.0008534515403359955
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 30:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2055,7 +2094,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012560095046003545
     ## step: 29, hamming: 0.0010358003178101143
     ## step: 30, hamming: 0.0008536391255330299
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.60 sec.
     ## Running LIONESS for sample 31:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2093,7 +2132,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012579765542806614
     ## step: 29, hamming: 0.0010374295151320465
     ## step: 30, hamming: 0.0008549866373749578
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.60 sec.
     ## Running LIONESS for sample 32:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2131,7 +2170,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012586782162203089
     ## step: 29, hamming: 0.0010380099111536505
     ## step: 30, hamming: 0.0008554662440901436
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 33:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2169,7 +2208,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012586565847849149
     ## step: 29, hamming: 0.0010379863145061126
     ## step: 30, hamming: 0.0008554423331433763
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.60 sec.
     ## Running LIONESS for sample 34:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2207,7 +2246,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012560068443993957
     ## step: 29, hamming: 0.0010357969828768436
     ## step: 30, hamming: 0.0008536353735250248
-    ##   Elapsed time: 1.60 sec.
+    ##   Elapsed time: 1.61 sec.
     ## Running LIONESS for sample 35:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2245,7 +2284,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012568490613483654
     ## step: 29, hamming: 0.0010364948516453888
     ## step: 30, hamming: 0.0008542129504296747
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.58 sec.
     ## Running LIONESS for sample 36:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2283,7 +2322,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012565169638459588
     ## step: 29, hamming: 0.0010362184622733518
     ## step: 30, hamming: 0.000853983212140891
-    ##   Elapsed time: 1.54 sec.
+    ##   Elapsed time: 1.60 sec.
     ## Running LIONESS for sample 37:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2321,7 +2360,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012577361481641953
     ## step: 29, hamming: 0.0010372327675980287
     ## step: 30, hamming: 0.0008548254687890751
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.61 sec.
     ## Running LIONESS for sample 38:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2359,7 +2398,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012584102071288338
     ## step: 29, hamming: 0.0010377880500543747
     ## step: 30, hamming: 0.0008552827333427403
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 39:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2397,7 +2436,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012569795797657008
     ## step: 29, hamming: 0.0010366053515364303
     ## step: 30, hamming: 0.0008543062797374642
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 40:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2435,7 +2474,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012562633460099163
     ## step: 29, hamming: 0.0010360141873669206
     ## step: 30, hamming: 0.0008538181064337475
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.66 sec.
     ## Running LIONESS for sample 41:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2473,12 +2512,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012581620364600728
     ## step: 29, hamming: 0.0010375897223781022
     ## step: 30, hamming: 0.0008551234372056756
-    ##   Elapsed time: 1.54 sec.
+    ##   Elapsed time: 1.63 sec.
     ## Running LIONESS for sample 42:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5703168147621956
     ## step: 1, hamming: 0.25870379234033253
@@ -2511,7 +2550,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012591515493773047
     ## step: 29, hamming: 0.0010384068101708637
     ## step: 30, hamming: 0.0008557982918891305
-    ##   Elapsed time: 1.56 sec.
+    ##   Elapsed time: 1.66 sec.
     ## Running LIONESS for sample 43:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2549,12 +2588,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001255265996354034
     ## step: 29, hamming: 0.0010351919817141422
     ## step: 30, hamming: 0.0008531406276848374
-    ##   Elapsed time: 1.54 sec.
+    ##   Elapsed time: 1.65 sec.
     ## Running LIONESS for sample 44:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5698952341839231
     ## step: 1, hamming: 0.2584699700811274
@@ -2587,7 +2626,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012574833426906064
     ## step: 29, hamming: 0.0010370307142472256
     ## step: 30, hamming: 0.000854663585373886
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.65 sec.
     ## Running LIONESS for sample 45:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2663,7 +2702,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012444650973661394
     ## step: 29, hamming: 0.0010262522237331271
     ## step: 30, hamming: 0.0008457486326587645
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 47:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2701,7 +2740,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012454039867027334
     ## step: 29, hamming: 0.0010270370487679842
     ## step: 30, hamming: 0.0008464033352258428
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.61 sec.
     ## Running LIONESS for sample 48:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2739,7 +2778,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012443057197212763
     ## step: 29, hamming: 0.001026120734529533
     ## step: 30, hamming: 0.0008456402035749755
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.61 sec.
     ## Running LIONESS for sample 49:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2777,7 +2816,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.001243978681059372
     ## step: 29, hamming: 0.001025851682189166
     ## step: 30, hamming: 0.0008454189014566379
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 50:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2815,7 +2854,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012538957734913917
     ## step: 29, hamming: 0.001034062994302968
     ## step: 30, hamming: 0.0008522111926764554
-    ##   Elapsed time: 1.55 sec.
+    ##   Elapsed time: 1.59 sec.
     ## Running LIONESS for sample 51:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2853,7 +2892,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012496594935049205
     ## step: 29, hamming: 0.0010305622999451712
     ## step: 30, hamming: 0.0008493209427050497
-    ##   Elapsed time: 1.57 sec.
+    ##   Elapsed time: 1.58 sec.
     ## Running LIONESS for sample 52:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2891,7 +2930,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012467557163035044
     ## step: 29, hamming: 0.0010281453319278466
     ## step: 30, hamming: 0.0008473122890817678
-    ##   Elapsed time: 1.58 sec.
+    ##   Elapsed time: 1.57 sec.
     ## Running LIONESS for sample 53:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
@@ -2929,12 +2968,12 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012471204913540922
     ## step: 29, hamming: 0.0010284532532420288
     ## step: 30, hamming: 0.0008475713482588507
-    ##   Elapsed time: 1.56 sec.
+    ##   Elapsed time: 1.66 sec.
     ## Running LIONESS for sample 54:
     ## Computing coexpression network:
     ##   Elapsed time: 0.01 sec.
     ## Normalizing networks:
-    ##   Elapsed time: 0.06 sec.
+    ##   Elapsed time: 0.07 sec.
     ## Inferring LIONESS network:
     ## step: 0, hamming: 0.5690288259786744
     ## step: 1, hamming: 0.2569698956798134
@@ -2967,7 +3006,7 @@ lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
     ## step: 28, hamming: 0.0012479087491845276
     ## step: 29, hamming: 0.001029108762177182
     ## step: 30, hamming: 0.0008481150026936276
-    ##   Elapsed time: 1.56 sec.
+    ##   Elapsed time: 1.65 sec.
 
 ``` r
   saveRDS(lion, lioness_rds)
