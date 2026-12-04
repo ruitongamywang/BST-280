@@ -1,0 +1,841 @@
+---
+title: "03_NetworkAnalysis"
+author: "Amy Wang"
+date: "2026-12-03"
+output:
+  github_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = TRUE, dpi = 300)
+```
+
+##### 0. Setup environment
+
+Required R packages:
+
+```{r install, eval=FALSE}
+install.packages(c("BiocManager", "here", "tidyverse", "pheatmap", "igraph", "reticulate"))
+BiocManager::install(c("SummarizedExperiment", "netZooR", "fgsea"))
+```
+
+Required input files:
+
+- `data/tb_kinase_inhibition.rds`
+- `data/tb_motif_prior.txt` (three columns: TF, gene, binding weight)
+- `data/tb_ppi.txt` (three columns: TF, TF, interaction weight)
+- `data/kegg_mtu.rds` (created in Step 2)
+- `03_results/step2_GSEA_KEGG_by_time.csv` (created in Step 2)
+
+```{r packages}
+library(here)
+library(SummarizedExperiment)
+library(netZooR)
+library(fgsea)
+library(tidyverse)
+library(pheatmap)
+library(igraph)
+library(reticulate)
+library(limma)
+library(ggrepel)
+py_require(c("numpy", "pandas", "scipy", "joblib"))
+
+fig_dir <- here("02_figures")
+res_dir <- here("03_results")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(res_dir, recursive = TRUE, showWarnings = FALSE)
+
+FDR_CUT <- 0.05 #false discovery rate
+LFC_MIN <- 0.5 #threshold for log2FC
+set.seed(280)
+times <- c("12h", "24h", "48h")
+conditions <- c("Control", "Inhibitor")
+
+rds_file <- here("data", "tb_kinase_inhibition.rds")
+motif_file <- here("data", "tb_motif_prior.txt")
+ppi_file <- here("data", "tb_ppi.txt")
+kegg_file <- here("data", "kegg_mtu.rds")
+gsea_file <- file.path(res_dir, "step2_GSEA_KEGG_by_time.csv")
+res_all <- read_csv(here("03_results", "step2_limma_all_genes.csv"))
+
+save_plot <- function(p, name, width = 8, height = 5) {
+  ggsave(file.path(fig_dir, paste0("step3_", name, ".png")), p,
+         width = width, height = height, dpi = 300)
+}
+save_result <- function(x, name) {
+  write_csv(x, file.path(res_dir, paste0("step3_", name, ".csv")))
+}
+```
+
+##### 1. Load expression data and priors
+
+**Note:**
+
+- **Low-expression filtering:** No additional filtering was performed, as the 3,974 genes in the supplied dataset had already been filtered by the original authors.
+
+- **Normalization and log transformation:** The supplied expression data had already been CPM-normalized, log2-transformed, and batch-corrected. Therefore, the preprocessed expression matrix (`log2cpm`) was used directly for network inference.
+  
+```{r load}
+# Load data
+se <- readRDS(rds_file)
+
+# Extract sample metadata
+meta <- as.data.frame(colData(se)) %>%
+  mutate(time = paste0(time_hr, "h"))
+
+# Extract the preprocessed, batch-corrected expression matrix.
+expr_bc <- assay(se, "log2cpm")
+
+# Read motif and ppi files
+read_prior <- function(path, labels) {
+  x <- read.delim(path, header = FALSE, stringsAsFactors = FALSE, check.names = FALSE)
+  names(x) <- labels
+  x
+}
+motif <- read_prior(motif_file, c("TF", "gene", "weight"))
+ppi <- read_prior(ppi_file, c("TF1", "TF2", "weight"))
+
+# Create all six combinations of time points and treatment groups
+net_grid <- expand_grid(time = times, treatment = conditions)
+
+# Extract unique target gene IDs from the motif prior
+motif_genes <- unique(motif$gene)
+
+# Extract gene IDs from the expression matrix
+expr_genes <- rownames(expr_bc)
+
+# Identify genes present in both datasets
+common_genes <- intersect(motif_genes, expr_genes)
+
+# Ensure that the motif prior file matches the gene names in expression data
+length(motif_genes)
+length(expr_genes)
+length(common_genes)
+
+# Read GSEA outputs from Step 2
+expression_gsea <- read_csv(gsea_file, show_col_types = FALSE) %>%
+  mutate(time = as.character(time))
+```
+
+At this stage, we have obtained the batch-corrected gene expression matrix, sample metadata, TF–gene binding prior, and TF–TF interaction prior. We also identified the overlapping genes between the expression data and the motif prior and defined six time-treatment combinations. These data will be used to construct treatment- and time-specific regulatory networks using PANDA.
+
+##### 2. PANDA network construction: 2 treatment groups * 3 time points
+
+```{r panda}
+# Extract expression data for the 12h control and inhibitor groups
+expr_C12 <- expr_bc[common_genes,
+                   meta$time == "12h" & meta$treatment == "Control"]
+expr_I12 <- expr_bc[common_genes,
+                   meta$time == "12h" & meta$treatment == "Inhibitor"]
+
+# Extract expression data for the 24h control and inhibitor groups
+expr_C24 <- expr_bc[common_genes,
+                   meta$time == "24h" & meta$treatment == "Control"]
+expr_I24 <- expr_bc[common_genes,
+                   meta$time == "24h" & meta$treatment == "Inhibitor"]
+
+# Extract expression data for the 48h control and inhibitor groups
+expr_C48 <- expr_bc[common_genes,
+                   meta$time == "48h" & meta$treatment == "Control"]
+expr_I48 <- expr_bc[common_genes,
+                   meta$time == "48h" & meta$treatment == "Inhibitor"]
+
+# Create a folder for PANDA input files
+dir.create(here("data", "panda_inputs"),
+           showWarnings = FALSE, recursive = TRUE)
+
+# Define expression file paths
+C12_file <- here("data", "panda_inputs", "expr_C12.txt")
+I12_file <- here("data", "panda_inputs", "expr_I12.txt")
+C24_file <- here("data", "panda_inputs", "expr_C24.txt")
+I24_file <- here("data", "panda_inputs", "expr_I24.txt")
+C48_file <- here("data", "panda_inputs", "expr_C48.txt")
+I48_file <- here("data", "panda_inputs", "expr_I48.txt")
+
+expr_list <- list(expr_C12, expr_I12, expr_C24, expr_I24, expr_C48, expr_I48)
+file_list <- c(C12_file, I12_file, C24_file, I24_file, C48_file, I48_file)
+for (i in seq_along(expr_list)) {
+  write.table(expr_list[[i]], file_list[i],
+              sep = "\t", quote = FALSE, col.names = FALSE)
+}
+
+# Run PANDA for the 12h inhibitor network
+I12_panda_result <- pandaPy(
+  expr_file = I12_file,
+  motif_file = motif_file,
+  ppi_file = ppi_file,
+  modeProcess = "legacy",
+  remove_missing = TRUE
+)
+# Run PANDA for the 12h control network
+C12_panda_result <- pandaPy(
+  expr_file = C12_file,
+  motif_file = motif_file,
+  ppi_file = ppi_file,
+  modeProcess = "legacy",
+  remove_missing = TRUE
+)
+# Access PANDA regulatory networks
+I12_net <- I12_panda_result$panda
+C12_net <- C12_panda_result$panda
+# Access gene-level weighted indegree
+I12_indegree <- I12_panda_result$indegree
+C12_indegree <- C12_panda_result$indegree
+# Access TF-level weighted outdegree
+I12_outdegree <- I12_panda_result$outdegree
+C12_outdegree <- C12_panda_result$outdegree
+
+# Run PANDA for the 24h inhibitor network
+I24_panda_result <- pandaPy(
+  expr_file = I24_file,
+  motif_file = motif_file,
+  ppi_file = ppi_file,
+  modeProcess = "legacy",
+  remove_missing = TRUE
+)
+# Run PANDA for the 24h control network
+C24_panda_result <- pandaPy(
+  expr_file = C24_file,
+  motif_file = motif_file,
+  ppi_file = ppi_file,
+  modeProcess = "legacy",
+  remove_missing = TRUE
+)
+# Access PANDA regulatory networks
+I24_net <- I24_panda_result$panda
+C24_net <- C24_panda_result$panda
+# Access gene-level weighted indegree
+I24_indegree <- I24_panda_result$indegree
+C24_indegree <- C24_panda_result$indegree
+# Access TF-level weighted outdegree
+I24_outdegree <- I24_panda_result$outdegree
+C24_outdegree <- C24_panda_result$outdegree
+
+# Run PANDA for the 48h inhibitor network
+I48_panda_result <- pandaPy(
+  expr_file = I48_file,
+  motif_file = motif_file,
+  ppi_file = ppi_file,
+  modeProcess = "legacy",
+  remove_missing = TRUE
+)
+# Run PANDA for the 48h control network
+C48_panda_result <- pandaPy(
+  expr_file = C48_file,
+  motif_file = motif_file,
+  ppi_file = ppi_file,
+  modeProcess = "legacy",
+  remove_missing = TRUE
+)
+# Access PANDA regulatory networks
+I48_net <- I48_panda_result$panda
+C48_net <- C48_panda_result$panda
+# Access gene-level weighted indegree
+I48_indegree <- I48_panda_result$indegree
+C48_indegree <- C48_panda_result$indegree
+# Access TF-level weighted outdegree
+I48_outdegree <- I48_panda_result$outdegree
+C48_outdegree <- C48_panda_result$outdegree
+
+# Save PANDA outputs for subsequent analysis
+saveRDS(I12_panda_result, here("03_results", "step3_I12_PANDA.rds"))
+saveRDS(C12_panda_result, here("03_results", "step3_C12_PANDA.rds"))
+saveRDS(I24_panda_result, here("03_results", "step3_I24_PANDA.rds"))
+saveRDS(C24_panda_result, here("03_results", "step3_C24_PANDA.rds"))
+saveRDS(I48_panda_result, here("03_results", "step3_I48_PANDA.rds"))
+saveRDS(C48_panda_result, here("03_results", "step3_C48_PANDA.rds"))
+
+#Brief check
+head(I12_net)
+```
+Six regulatory networks containing TF–gene edge weights, gene-level weighted indegree, and TF-level weighted outdegree were constructed separately for the inhibitor and control groups at 12, 24, and 48 hours, using the same motif and PPI priors.
+Network inference was restricted to the 2,501 genes shared between the expression dataset and the motif prior (62.9% of the 3,974 expression genes) to ensure a consistent gene list across all six networks.
+
+##### 3. Network characterization and visualization
+```{r panda description}
+# Combine regulatory networks across time points and treatments
+all_networks <- bind_rows(
+  C12_net %>% mutate(time = "12h", treatment = "Control"),
+  I12_net %>% mutate(time = "12h", treatment = "Inhibitor"),
+  C24_net %>% mutate(time = "24h", treatment = "Control"),
+  I24_net %>% mutate(time = "24h", treatment = "Inhibitor"),
+  C48_net %>% mutate(time = "48h", treatment = "Control"),
+  I48_net %>% mutate(time = "48h", treatment = "Inhibitor")
+)
+
+# Summarize network characteristics
+network_summary <- all_networks %>%
+  group_by(time, treatment) %>%
+  summarise(
+    n_TFs = n_distinct(TF),
+    n_genes = n_distinct(Gene),
+    n_edges = n(),
+    mean_weight = mean(Score),
+    median_weight = median(Score),
+    sd_weight = sd(Score),
+    min_weight = min(Score),
+    max_weight = max(Score),
+    .groups = "drop"
+  )
+knitr::kable(network_summary, digits = 3)
+write_csv(network_summary,
+          here("03_results", "step3_network_summary.csv"))
+
+# Network visualization
+TOP_TF <- 5L # maximum candidate TFs per time
+TOP_TARGETS <- 10L # maximum candidate targets per TF
+all_networks_plot <- all_networks %>%
+  mutate(
+    TF = sub("^reg_", "", TF),
+    Gene = sub("^tar_", "", Gene)
+  )
+
+# Select the top 5 TFs by weighted outdegree in each network
+top_TFs <- all_networks_plot %>%
+  group_by(time, treatment, TF) %>%
+  summarise(outdegree = sum(Score), .groups = "drop") %>%
+  group_by(time, treatment) %>%
+  slice_max(outdegree, n = TOP_TF, with_ties = FALSE) %>%
+  ungroup()
+
+# For each selected TF, keep the top 10 positive target genes
+top_edges <- all_networks_plot %>%
+  semi_join(top_TFs, by = c("time", "treatment", "TF")) %>%
+  filter(Score > 0) %>%
+  group_by(time, treatment, TF) %>%
+  slice_max(Score, n = TOP_TARGETS, with_ties = FALSE) %>%
+  ungroup()
+
+# Common edge width scaling across all six panels
+max_weight <- max(top_edges$Score, na.rm = TRUE)
+
+par(mfrow = c(1, 1), mar = c(2, 2, 3, 2))
+
+# Generate and save network plots separately as JPEG files
+for (trt in conditions) {
+  for (tp in times) {
+    edges <- top_edges %>%
+      filter(time == tp, treatment == trt) %>%
+      transmute(
+        from = paste0("TF:", TF),
+        to = paste0("Gene:", Gene),
+        weight = Score
+      )
+    g <- graph_from_data_frame(edges, directed = TRUE)
+    V(g)$type <- startsWith(V(g)$name, "TF:")
+    V(g)$color <- ifelse(
+      V(g)$type, "purple3", "lightblue"
+    )
+    V(g)$label <- sub(
+      "^(TF:|Gene:)(reg_|tar_)?", "", V(g)$name
+    )
+    set.seed(280)
+    network_layout <- layout_with_fr(
+      g, weights = NA, niter = 2000
+    )
+    jpeg(
+      filename = file.path(fig_dir,
+                           paste0("step3_network_", tp, "_", trt, ".jpg")),
+      width = 2400,
+      height = 2000,
+      res = 300,
+      quality = 100
+    )
+    par(mfrow = c(1, 1), mar = c(2, 2, 3, 2))
+    plot(
+      g,
+      layout = network_layout,
+      vertex.size = ifelse(V(g)$type, 12, 4),
+      vertex.label.cex = ifelse(V(g)$type, 0.9, 0.7),
+      vertex.label.color = "black",
+      vertex.label.dist = ifelse(V(g)$type, 0, 1.5),
+      vertex.shape = ifelse(
+        V(g)$type, "square", "circle"
+      ),
+      vertex.frame.color = NA,
+      edge.color = adjustcolor("grey50", alpha.f = 0.5),
+      edge.width = 0.5 + 2 * E(g)$weight / max_weight,
+      edge.arrow.size = 0.15,
+      margin = 0.15,
+      main = paste(tp, trt, "- Top 5 TFs and their top 10 targets")
+    )
+
+    legend(
+      "topleft",
+      legend = c("Transcription factor", "Target gene"),
+      col = c("purple3", "lightblue"),
+      pch = c(15, 19),
+      bty = "n",
+      cex = 0.8
+    )
+    dev.off()
+  }
+}
+network_files <- file.path("..", "02_figures",
+                           paste0("step3_network_",
+                                  rep(times, each = 2), "_",
+                                  rep(conditions, times = 3), ".jpg"))
+knitr::include_graphics(network_files)
+```
+All six inferred PANDA regulatory networks contained 143 TFs, 2,501 target genes, and 357,643 TF–gene edges. The overall distributions of edge weights were similar across treatment groups and time points. The same five TFs (Rv0081, Rv0678, Rv0047c, Rv1353c, and Rv0967) consistently ranked highest in weighted outdegree across all six networks. However, their top ten target genes varied across treatment groups and time points.
+Note: For visualization purposes, we only selected the five TFs with the highest outdegree from each network. For each selected TF, we only displayed the ten target genes with the highest positive edge weights. Node sizes and positions are for visualization purposes only and do not reflect regulatory importance or biological proximity.
+
+##### 4. Differential TF activity and TF-specific target gene sets
+The six condition-level PANDA networks give one value per edge per condition, so a Control-vs-Inhibitor difference has no sample-level variance and no p-value.
+Here, we use LIONESS, which estimates one network per sample from a PANDA model built on all samples.
+Summing each sample network over target genes gives a TF targeting score (weighted out-degree) per TF per sample, and summing over TFs gives a gene targeting score (weighted in-degree) per gene per sample.
+We then tested the scores with limma using the same time-by-treatment design as the expression analysis in Step 2.
+```{r lioness}
+# One expression file containing all samples.
+# Keep only the six groups being compared (drop DMSO_0h baseline)
+keep <- meta$time %in% times & meta$treatment %in% conditions
+all_file <- here("data", "panda_inputs", "expr_all.txt")
+write.table(expr_bc[common_genes, keep], all_file,
+            sep = "\t", quote = FALSE, col.names = FALSE)
+
+sample_info <- meta[keep, ] %>%
+  mutate(sample = colnames(expr_bc)[keep],
+         group = factor(paste(treatment, time, sep = "_")))
+
+# LIONESS single-sample networks
+lioness_rds <- file.path(res_dir, "step3_lioness_all_samples.rds")
+  lion <- lionessPy(
+    expr_file = all_file,
+    motif_file = motif_file,
+    ppi_file = ppi_file,
+    modeProcess = "legacy",
+    remove_missing = TRUE,
+    save_tmp = FALSE
+  )
+  saveRDS(lion, lioness_rds)
+lion <- readRDS(lioness_rds)
+
+# one column per sample (in expression-file order) + `tf` and `gene`
+edge_id <- tibble(
+  TF = sub("^reg_", "", as.character(lion$tf)),
+  Gene = sub("^tar_", "", as.character(lion$gene))
+)
+lion_mat <- lion %>%
+  select(-tf, -gene) %>%
+  mutate(across(everything(), ~ as.numeric(unlist(.x)))) %>%
+  as.matrix()
+colnames(lion_mat) <- sample_info$sample
+rownames(lion_mat) <- paste(edge_id$TF, edge_id$Gene, sep = "|")
+
+# Sample-level TF targeting (out-degree) and gene targeting (in-degree)
+tf_score <- rowsum(lion_mat, edge_id$TF)     # TF x sample
+gene_score <- rowsum(lion_mat, edge_id$Gene) # gene x sample
+
+group <- sample_info$group
+design <- model.matrix(~ 0 + group)
+colnames(design) <- levels(group)
+
+contr <- makeContrasts(
+  h12 = Inhibitor_12h - Control_12h,
+  h24 = Inhibitor_24h - Control_24h,
+  h48 = Inhibitor_48h - Control_48h,
+  overall = (Inhibitor_12h + Inhibitor_24h + Inhibitor_48h -
+             Control_12h - Control_24h - Control_48h) / 3,
+  levels = design
+)
+contrast_label <- c(h12 = "12h", h24 = "24h", h48 = "48h", overall = "overall")
+contrast_levels <- unname(contrast_label)
+
+run_limma <- function(mat, id_name) {
+  fit <- eBayes(contrasts.fit(lmFit(mat, design), contr))
+  map_dfr(colnames(contr), function(cn) {
+    topTable(fit, coef = cn, number = Inf, sort.by = "none") %>%
+      rownames_to_column(id_name) %>%
+      mutate(contrast = factor(contrast_label[[cn]], levels = contrast_levels))
+  })
+}
+
+tf_de <- run_limma(tf_score, "TF") %>%
+  rename(delta_score = logFC) %>%
+  mutate(
+    direction = if_else(delta_score > 0, "Higher in Inhibitor", "Higher in Control"),
+    significant = adj.P.Val < FDR_CUT
+  ) %>%
+  arrange(contrast, P.Value)
+save_result(tf_de, "differential_TF_targeting")
+
+tf_de %>% filter(significant) %>% count(contrast, direction)
+
+tf_volcano <- tf_de %>%
+  filter(contrast != "overall") %>%
+  mutate(time = factor(contrast, 
+                       levels = c("12h", "24h", "48h")),
+         status = case_when(significant & delta_score > 0 ~ "Up",
+                            significant & delta_score < 0 ~ "Down",
+                            TRUE ~ "NS"),
+         status = factor(status, 
+                         levels = c("Up", "NS", "Down")))
+
+p_volcano <- ggplot(tf_volcano, 
+       aes(delta_score, 
+           -log10(adj.P.Val), 
+           colour = status)) +
+  geom_point(size = 1.5, 
+             alpha = 0.8) +
+  geom_text_repel(data = filter(tf_volcano, status != "NS"),
+                  aes(label = TF),
+                  colour = "black",
+                  size = 3,
+                  max.overlaps = Inf) +
+  geom_hline(yintercept = -log10(FDR_CUT), 
+             linetype = "dashed", 
+             colour = "grey50") +
+  geom_vline(xintercept = 0, 
+             colour = "black") +
+  facet_wrap(~ time) +
+  scale_colour_manual(values = c(Up = "firebrick", 
+                                 NS = "grey70", 
+                                 Down = "steelblue")) +
+  labs(x = "Δ TF targeting score", y = "-log10(FDR)", colour = NULL) +
+  theme_classic() +
+  theme(strip.background = element_rect(colour = "black"))
+
+p_volcano
+
+ggsave(here("02_figures", "step3_diffTF_volcano.png"), p_volcano,
+       width = 10, 
+       height = 4)
+
+tf_hits <- tf_de %>%
+  filter(significant)
+
+tf_hits %>%
+  select(contrast, TF, delta_score, adj.P.Val, direction)
+# Edge-level differential test, restricted to edges from the differential TFs
+hit_rows <- edge_id$TF %in% tf_hits$TF
+edge_de <- run_limma(lion_mat[hit_rows, , drop = FALSE], "edge") %>%
+  separate(edge, 
+           into = c("TF", "Gene"), 
+           sep = "\\|") %>%
+  semi_join(tf_hits, 
+            by = c("contrast", "TF")) %>%
+  group_by(contrast, TF) %>%
+  mutate(edge_FDR = p.adjust(P.Value, method = "BH")) %>%
+  ungroup() %>%
+  rename(delta_edge = logFC)
+save_result(edge_de, "hitTF_edge_statistics")
+
+# Target gene sets: edges significantly stronger (gained) or weaker (lost) in inhibitor
+tf_target_sets <- edge_de %>%
+  filter(edge_FDR < FDR_CUT) %>%
+  mutate(edge_change = if_else(delta_edge > 0, 
+                               "gained_in_Inhibitor", 
+                               "lost_in_Inhibitor")) %>%
+  select(contrast, TF, Gene, edge_change, delta_edge, t, P.Value, edge_FDR) %>%
+  arrange(contrast, TF, edge_change, edge_FDR)
+save_result(tf_target_sets, "TF_target_gene_sets")
+
+# Summary: one row per TF x contrast, with numbers of gained/lost targets and the 10 most strongly changed targets in each direction
+tf_target_summary <- tf_target_sets %>%
+  group_by(contrast, TF, edge_change) %>%
+  summarise(n_targets = n(),
+            top_targets = paste(head(Gene[order(-abs(t))], TOP_TARGETS), collapse = ", "),
+            .groups = "drop") %>%
+  pivot_wider(names_from = edge_change,
+              values_from = c(n_targets, top_targets),
+              values_fill = list(n_targets = 0L, top_targets = "")) %>%
+  right_join(tf_hits %>% 
+               select(contrast, TF, delta_score, direction, adj.P.Val),
+             by = c("contrast", "TF")) %>%
+  arrange(contrast, adj.P.Val)
+
+save_result(tf_target_summary, "TF_target_gene_sets_summary")
+knitr::kable(tf_target_summary, digits = 3)
+
+# Differential network: hit TFs and their most strongly changed targets
+# Squares = TFs (red = higher targeting in inhibitor, blue = higher in control)
+# Edges: red = gained in inhibitor, blue = lost in inhibitor; width = |change in edge weight|
+for (ctr in unique(as.character(tf_hits$contrast))) {
+  tfs <- tf_hits %>%
+    filter(contrast == ctr) %>%
+    slice_min(P.Value, 
+              n = TOP_TF, 
+              with_ties = FALSE)
+
+  edges <- edge_de %>%
+    filter(contrast == ctr, 
+           TF %in% tfs$TF, 
+           edge_FDR < FDR_CUT) %>%
+    group_by(TF) %>%
+    slice_max(abs(t), 
+              n = TOP_TARGETS, 
+              with_ties = FALSE) %>%
+    ungroup() %>%
+    transmute(from = paste0("TF:", TF),
+              to = paste0("Gene:", Gene),
+              delta = delta_edge)
+
+  if (nrow(edges) == 0) next
+
+  g <- graph_from_data_frame(edges, directed = TRUE)
+  V(g)$type <- startsWith(V(g)$name, "TF:")
+  tf_up <- setNames(tfs$delta_score > 0, paste0("TF:", tfs$TF))
+  V(g)$color <- "lightgrey"
+  V(g)$color[V(g)$type] <- ifelse(tf_up[V(g)$name[V(g)$type]], "firebrick", "steelblue")
+  V(g)$label <- sub("^(TF:|Gene:)", "", V(g)$name)
+
+  set.seed(280)
+  network_layout <- layout_with_fr(g, 
+                                   weights = NA, 
+                                   niter = 2000)
+
+  png(here("02_figures", paste0("step3_diff_network_", ctr, ".png")),
+      width = 2400, 
+      height = 2000, 
+      res = 300)
+  par(mfrow = c(1, 1), mar = c(2, 2, 3, 2))
+  plot(
+    g,
+    layout = network_layout,
+    vertex.shape = ifelse(V(g)$type, "square", "circle"),
+    vertex.size = ifelse(V(g)$type, 12, 4),
+    vertex.label.cex = ifelse(V(g)$type, 0.9, 0.7),
+    vertex.label.color = "black",
+    vertex.label.dist = ifelse(V(g)$type, 0, 1.5),
+    vertex.frame.color = NA,
+    edge.color = adjustcolor(ifelse(E(g)$delta > 0, "firebrick", "steelblue"), 
+                             alpha.f = 0.6),
+    edge.width = 0.5 + 3 * abs(E(g)$delta) / max(abs(E(g)$delta)),
+    edge.arrow.size = 0.15,
+    margin = 0.15,
+    main = paste(ctr, "- Differentially active TFs and their changed targets")
+  )
+  legend(
+    "topleft",
+    legend = c("TF higher in Inhibitor", "TF higher in Control", "Target gene",
+               "Edge gained in Inhibitor", "Edge lost in Inhibitor"),
+    col = c("firebrick", "steelblue", "lightgrey", "firebrick", "steelblue"),
+    pch = c(15, 15, 19, NA, NA),
+    lty = c(NA, NA, NA, 1, 1),
+    lwd = 2,
+    bty = "n",
+    cex = 0.7
+  )
+  dev.off()
+}
+  
+diff_network_files <- file.path("..", "02_figures",
+                                paste0("step3_diff_network_",
+                                       unique(as.character(tf_hits$contrast)), ".png"))
+knitr::include_graphics(diff_network_files)
+```
+Of the 143 TFs in the network, none showed differential targeting at 12h or 24h. At 48h, four TFs were differentially active at FDR < 0.05: Rv2282c, Rv1985c, Rv3597c and Rv2359.
+At the edge level, each TF had many significantly changed targets (edge FDR < 0.05). The most strongly upregulated DE genes (Rv0076c, Rv0077c, Rv1772, Rv1773c, Rv2710) gained edges from Rv1985c, Rv3597c and Rv2359 and lost edges from Rv2282c.
+
+##### 5. GSEA of genes regulated by differentially active TFs
+
+```{r pathways}
+kegg <- readRDS(kegg_file)
+
+pathways_net <- kegg$gene.pathway %>%             
+  left_join(kegg$pathway.names, by = "PathwayID") %>%     
+  filter(GeneID %in% common_genes) %>%                   
+  group_by(Description) %>%                                  
+  summarise(genes = list(GeneID)) %>%                   
+  filter(lengths(genes) >= 10) %>%                      
+  deframe()                                             
+
+# Run GSEA separately for each differentially active TF
+# Ranking: moderated t of the edge from that TF to each gene (Inhibitor - Control)
+tf_gsea <- edge_de %>%
+  group_by(contrast, TF) %>%  
+  group_modify(function(d, key) {
+    stats <- d %>%
+      select(Gene, t) %>%
+      deframe()                                       
+    fgsea(pathways_net, stats, minSize = 10, maxSize = 500) %>%  # test whether each pathway's genes sit near the top or bottom
+      as_tibble() %>%
+      mutate(leadingEdge = map_chr(leadingEdge, paste, collapse = ";"))
+  }) %>%
+  ungroup() %>%
+  arrange(contrast, TF, padj)
+write_csv(tf_gsea, here("03_results", "step3_GSEA_KEGG_TF_specific.csv"))
+
+# Significant TF-pathway associations
+tf_gsea %>%
+  filter(padj < 0.05) %>%
+  select(contrast, TF, pathway, NES, padj, size)
+
+top_paths_tf <- tf_gsea %>%
+  filter(padj < 0.05) %>%
+  distinct(pathway) %>% 
+  pull(pathway)
+
+# Order pathways by their mean NES across TFs, from most lost (bottom) to most gained (top)
+path_order_tf <- tf_gsea %>%
+  filter(pathway %in% top_paths_tf) %>%
+  group_by(pathway) %>%
+  summarise(mean_NES = mean(NES)) %>%
+  arrange(mean_NES) %>%
+  pull(pathway)
+
+# Plot data: all differentially active TFs for each significant pathway
+gp_tf <- tf_gsea %>%
+    filter(pathway %in% top_paths_tf) %>% 
+    mutate(pathway = factor(pathway, levels = path_order_tf)) 
+
+p_gsea_tf <- ggplot(gp_tf, aes(TF, 
+                                 pathway, 
+                                 color = NES, 
+                                 size = -log10(padj))) +
+    geom_point() + 
+    geom_point(data = filter(gp_tf, padj < 0.05),
+               shape = 1, 
+               color = "black", 
+               stroke = 0.6) +
+    facet_wrap(~ contrast) +
+    scale_color_gradient2(low = "steelblue", 
+                          mid = "grey90", 
+                          high = "firebrick",
+                          midpoint = 0) +
+    labs(title = "KEGG GSEA of TF target rankings: inhibitor vs. control", subtitle = "Black ring = padj < 0.05",
+         x = NULL, y = NULL, size = "-log10 padj") +
+    theme_bw()
+  p_gsea_tf 
+
+ggsave(here("02_figures", "step3_GSEA_TF_specific_dotplot.png"), p_gsea_tf,
+         width = 8, 
+         height = max(4, 0.3 * length(top_paths_tf) + 2), 
+         dpi = 300)
+```
+We found significant pathways (padj < 0.05) for all four TFs: 13 for Rv2282c, 10 for Rv2359, 9 for Rv3597c and 5 for Rv1985c. The strongest result for every TF was the ribosome. The three TFs with lower targeting in the inhibitor condition (Rv1985c, Rv3597c, Rv2359) shared a common pattern: they lost regulation of ribosome, oxidative phosphorylation and ABC transporter genes (and mycolic acid biosynthesis for Rv1985c and Rv3597c), and they gained regulation of catabolic pathways, most consistently valine, leucine and isoleucine degradation, and  sulfur metabolism for Rv3597c and Rv2359. Rv2282c, the only TF with higher targeting, showed the opposite: it gained regulation of ribosome, oxidative phosphorylation, peptidoglycan biosynthesis and glycerophospholipid metabolism, and lost regulation of several degradation pathways (amino acid, fatty acid, propanoate, benzoate and steroid degradation).
+
+##### 6. Concordance between expression and network results
+
+```{r pathway-concordance}
+pathway_concord <- tf_gsea %>%
+  filter(contrast %in% times) %>%
+  transmute(time = as.character(contrast),
+            TF,
+            pathway,
+            NES_network = NES,
+            padj_network = padj) %>%
+  inner_join(expression_gsea %>%
+               select(time, pathway, NES_expression = NES, padj_expression = padj),
+             by = c("time", "pathway")) %>%
+  mutate(category = case_when(
+           padj_expression < 0.05 & padj_network < 0.05 ~ "Both",
+           padj_network < 0.05 ~ "Network only",
+           padj_expression < 0.05 ~ "Expression only",
+           TRUE ~ "NS"),
+         category = factor(category,
+                           levels = c("Both", "Network only", "Expression only", "NS")))
+write_csv(pathway_concord, here("03_results", "step3_concordance_pathway.csv"))
+
+pathway_concord_stats <- pathway_concord %>%
+  group_by(time, TF) %>%
+  summarise(n_pathways = n(), 
+            spearman_rho = cor(NES_expression, NES_network, method = "spearman"),
+            spearman_p = cor.test(NES_expression, NES_network,
+                                  method = "spearman", exact = FALSE)$p.value,
+            n_both = sum(category == "Both"),
+            n_network_only = sum(category == "Network only"),
+            n_expression_only = sum(category == "Expression only"),
+            .groups = "drop")
+write_csv(pathway_concord_stats, here("03_results", "step3_concordance_pathway_stats.csv"))
+pathway_concord_stats
+p_concord <- ggplot(pathway_concord, aes(NES_expression,
+                                         NES_network,
+                                         color = category)) +
+  geom_hline(yintercept = 0,
+             color = "grey70") +
+  geom_vline(xintercept = 0,
+             color = "grey70") +
+  geom_point(size = 2,
+             alpha = 0.8) +
+  facet_wrap(~ TF) +                                         # one panel per differentially active TF
+  scale_color_manual(values = c("Both" = "purple3",
+                                "Network only" = "firebrick",
+                                "Expression only" = "steelblue",
+                                "NS" = "grey75"),
+                     drop = FALSE) +
+  labs(title = "KEGG pathway enrichment: gene expression vs. TF regulatory network (48h)",
+       x = "NES (gene expression)", y = "NES (TF-specific GSEA)", color = NULL) +
+  theme_bw()
+p_concord
+
+ggsave(here("02_figures", "step3_concordance_pathway.png"), p_concord,
+       width = 8,
+       height = 6,
+       dpi = 300)
+
+# Do the differentially active TFs regulate DE genes?
+TOP_N_TARGETS <- 100
+universe <- intersect(common_genes, unique(res_all$gene)) #genes in both the network and the DE table
+
+res_all <- res_all %>%
+  mutate(time = if_else(str_ends(as.character(time), "h"),   # make time match "48h"
+                        as.character(time), 
+                        paste0(time, "h")),
+         is_DE = adj.P.Val < FDR_CUT & abs(logFC) >= LFC_MIN)  # same DE definition as Step 2
+
+# DE genes per time point
+de_by_time <- res_all %>%
+  filter(is_DE, gene %in% universe) %>%
+  group_by(time) %>%
+  summarise(de = list(unique(gene)), .groups = "drop") %>%
+  deframe()
+
+# Changed targets: the TOP_N_TARGETS edges with the largest |t| for each TF
+# (edge FDR < 0.05 kept 46-82% of all genes, too broad for an overlap test)
+changed_targets <- edge_de %>%
+  filter(Gene %in% universe) %>%
+  group_by(contrast, TF) %>%
+  slice_max(abs(t), n = TOP_N_TARGETS, with_ties = FALSE) %>%  # strongest changes for each TF
+  ungroup()
+
+tf_de_overlap <- tf_hits %>%
+  distinct(contrast, TF, direction) %>%
+  mutate(time = as.character(contrast),
+         targets = map2(contrast, TF, function(ctr, tf) {
+           changed_targets$Gene[changed_targets$contrast == ctr & changed_targets$TF == tf]
+         }),
+         de = map(time, ~ de_by_time[[.x]]),                 # DE genes at the same time point
+         n_targets = lengths(targets),                       # number of changed targets
+         n_DE_targets = map2_int(targets, de, ~ length(intersect(.x, .y))),  # targets that are DE
+         pct_DE_targets = 100 * n_DE_targets / n_targets,
+         pct_DE_background = 100 * lengths(de) / length(universe),          # % DE among all network genes
+         p_value = pmap_dbl(list(n_DE_targets, n_targets, lengths(de)), function(a, n, k) {
+           fisher.test(matrix(c(a, n - a, k - a, length(universe) - n - k + a), nrow = 2),
+                       alternative = "greater")$p.value     # are DE genes over-represented among the targets?
+         }),
+         padj = p.adjust(p_value, method = "BH"),            # correct across TFs
+         DE_targets = map2_chr(targets, de, ~ paste(intersect(.x, .y), collapse = ";"))) %>%
+  select(-targets, -de)
+write_csv(tf_de_overlap, here("03_results", "step3_concordance_TF_targets_DE.csv"))
+tf_de_overlap %>% select(-DE_targets)
+
+# Bar plot: % of each TF's changed targets that are DE, vs. background (dashed line)
+p_tf_de <- ggplot(tf_de_overlap, aes(TF,
+                                     pct_DE_targets,
+                                     fill = direction)) +
+  geom_col(width = 0.7) +
+  geom_hline(yintercept = tf_de_overlap$pct_DE_background[1],
+             linetype = "dashed",
+             color = "grey40") +
+  geom_text(aes(label = paste0(n_DE_targets, "/", n_targets)),
+            vjust = -0.4,
+            size = 3) +
+  scale_fill_manual(values = c("Higher in Inhibitor" = "firebrick",
+                               "Higher in Control" = "steelblue")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "DE genes among the top 100 changed targets of differentially active TFs (48h)",
+       subtitle = "Dashed line = % DE among all network genes",
+       x = NULL, y = "% of targets that are DE", fill = NULL) +
+  theme_bw()
+p_tf_de
+
+ggsave(here("02_figures", "step3_concordance_TF_targets_DE.png"), p_tf_de,
+       width = 7,
+       height = 4,
+       dpi = 300)
+```
+At the pathway level, the TF-specific network GSEA was strongly correlated with the expression GSEA at 48h across 63 KEGG pathways. Ribosome and oxidative phosphorylation were significant in both analyses for all four TFs, and mycolic acid biosynthesis and ABC transporters for most of them. Each TF also had pathways that were significant only in the network analysis. These were mostly catabolic: valine, leucine and isoleucine degradation for all four TFs, and propanoate, benzoate and lysine degradation, sulfur metabolism and glycerophospholipid metabolism for several of them. In the other direction, DNA replication, mismatch repair, the TCA cycle and carbon metabolism were significant only in the expression analysis.
+At the gene level, the 100 most strongly changed targets of three TFs were strongly enriched for 48h DE genes compared with the 36% background: Rv1985c , Rv3597c and Rv2359. These targets included the top upregulated genes Rv1772, Rv1773c and Rv2710.
+Overall, the network largely captures the expression response and links three of the four differentially active TFs to DE genes. It also adds information that expression alone did not detect: changes in the regulation of catabolic pathways whose expression did not change significantly.
