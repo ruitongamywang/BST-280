@@ -303,7 +303,7 @@ ggsave(file.path(fig_dir, "step1_PC_loadings_top15.png"), p_load,
 
 **Figure 1c.** The 15 genes with the largest loadings on PC1 and PC2 (batch-corrected data). Orange bars are among the 50 genes most changed between T4 and T10 at 48 h.
 
-PC1 was largely driven by DosR-regulon stress-response genes (e.g., *hspX*/Rv2031c, Rv2623, *tgs1*/Rv3130c), which increased in both T4 and T10 relative to baseline. However, the largest loading contribution was by RV0077c. Since the inactive control shows the same increase, PC1 reflects the response to time in culture (DosR responds to low oxygen), not the drug. PC2's top genes increased in T4 only, and `r length(overlap)` of its 50 top-loading genes were among the 50 most changed genes at 48 h (about `r round(expected, 1)` expected by chance), including the CsoR copper-responsive operon (Rv0967–Rv0969) highlighted by Young et al. Interestingly, RV0077c maintains high change, thus suggesting a broader temporal expression pattern and potentially a drug-associated response.
+PC1 was largely driven by DosR-regulon stress-response genes (e.g., *hspX*/Rv2031c, Rv2623, *tgs1*/Rv3130c), which increased in both T4 and T10 relative to baseline. However, the largest loading contribution was by RV0077c. Since the inactive control shows the same increase, PC1 reflects the response to time in culture (DosR responds to low oxygen), not the drug. PC2's top genes increased in T4 only, and `r length(overlap)` of its 50 top-loading genes were among the 50 most changed genes at 48 h (about `r round(expected, 1)` expected by chance), including the CsoR copper-responsive operon (Rv0967–Rv0969) highlighted by Young et al.
 
 ### 1.4 Heatmap of the 500 most variable genes
 
@@ -487,11 +487,19 @@ status_cols <- c(Up = "firebrick", Down = "steelblue", NS = "grey70")
 top5 <- res_all %>%
   group_by(time) %>%
   slice_min(adj.P.Val, n = 5, with_ties = FALSE) %>%
-  ungroup()
+  ungroup ()
+  
+#Tracking our deep-dive gene, Rv0077c, across timepoints
+rv0077c <- res_all %>%
+  filter(gene == "Rv0077c")
 
 p_volcano <- ggplot(res_all, aes(logFC, -log10(adj.P.Val), color = fct_rev(status))) +
   geom_point(size = 0.8, alpha = 0.7) +
-  geom_text_repel(data = top5, aes(label = gene), color = "black", size = 2.8) +
+  geom_text_repel(data = top5, aes(label = gene), color = "black", fontface     = "bold", size = 2.8) +
+  geom_text_repel(data = rv0077c %>% 
+      filter(time == "48h"),
+      aes(label = gene),
+      color = "grey70", size = 2.8) +
   scale_color_manual(values = status_cols) +
   facet_wrap(~ time, scales = "free_y") +
   labs(title = "Volcano plots", x = "log2 fold change (inhibitor vs. control)",
@@ -501,7 +509,7 @@ p_volcano
 ggsave(file.path(fig_dir, "step2_volcano_plots.png"), p_volcano, width = 12, height = 4)
 ```
 
-**Figure 2b.** Volcano plots by time point. The five most significant genes at each time point are labeled.
+**Figure 2b.** Volcano plots by time point. The five most statistically significant genes at each time point are labeled. Rv0077c is additionally labeled at 48 h because, despite not ranking among the five most significant genes, it exhibits the greatest absolute log2 fold change at all three time points.
 
 ```{r step2-ma, fig.width = 12, fig.height = 4}
 p_ma <- ggplot(res_all, aes(AveExpr, logFC, color = fct_rev(status))) +
@@ -553,7 +561,7 @@ for (tp in times) {
 
 **Figure 2d–f.** Hierarchical clustering of the 20 most significant DE genes at 12, 24 and 48 h, using that time point's samples (batch-corrected log2CPM).
 
-At every time point the samples clustered perfectly by treatment, and most of the top genes were higher with the inhibitor. Rv0076c, Rv1772 and Rv1773c were among the top 20 at all three time points, consistent with a sustained response.
+At every time point the samples clustered perfectly by treatment, and most of the top genes were higher with the inhibitor. Rv0076c, Rv1772 and Rv1773c were among the top 20 at all three time points, consistent with a sustained response. Rv0077c was among the top 20 for the first two time points.
 
 ```{r step2-pca-de, fig.width = 6.5, fig.height = 4.5}
 # Classified in Section 2.3; computed here to define the DE gene set
