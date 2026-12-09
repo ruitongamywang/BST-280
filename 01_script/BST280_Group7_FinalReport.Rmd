@@ -746,8 +746,8 @@ These results fit the original study. Mycobactin up-regulation became significan
 
 **Approach:**
 
-1. **Network inference:** PANDA networks for each treatment x time point (6 networks), using the ChIP-seq prior, TF–TF interactions and batch-corrected log2CPM. PANDA scores every TF–gene pair (an **edge**) for how strongly the three data types support a regulatory relationship. A TF's **weighted out-degree** (targeting score) is the sum of its edges; a gene's **weighted in-degree** is the sum of edges pointing to it.
-2. **Differential TF activity:** a PANDA network has one value per edge per group, so there is no within-group variance to test. We used **LIONESS** to estimate one network per sample and compared TF targeting scores between inhibitor and control at each time point with limma (FDR < 0.05).
+1. **Network inference:** PANDA networks for each treatment x time point (6 networks), using the ChIP-seq prior, TF–TF interactions and batch-corrected log2CPM. We summarized each network’s edge scores, weighted in-degree, and weighted out-degree. We also visualized each network, selecting its top-5 TFs (based on out-degree) and, for each TF, their top-10 target genes (based on TF-gene edge scores).
+2. **Differential TF activity:** a PANDA network has one value per edge per group, so there is no within-group variance to test. We used **LIONESS** to estimate one network per sample and compared TF targeting scores (out-degree) between inhibitor and control at each time point with limma (FDR < 0.05).
 3. **Target genes:** for each differentially active TF, every TF–gene edge was tested with limma (FDR < 0.05).
 4. **Pathways:** for each differentially active TF, all network genes were ranked by the change in their edge to that TF (limma t), and GSEA was run with the Step 2 KEGG pathways. A positive NES means the TF's targeting of the pathway increases with the inhibitor.
 5. **Concordance:** at the pathway level, network NES was compared with Step 2 NES (Spearman correlation; pathways classified as significant in both, network only, or expression only). At the gene level, Fisher's exact test checked whether DE genes are over-represented among each TF's 100 most-changed targets, with all network genes as background.
@@ -785,8 +785,6 @@ Network inference was restricted to the 2,501 genes in the ChIP-seq prior (63% o
 
 ### 3.2 PANDA networks
 
-This chunk is slow; `cache = TRUE` reuses its results when the document is knit again with unchanged code.
-
 ```{r step3-panda, cache = TRUE}
 # Write one expression file per treatment x time point (PANDA reads expression from files)
 dir.create(here("data", "panda_inputs"), showWarnings = FALSE, recursive = TRUE)
@@ -808,7 +806,6 @@ panda_results <- map(set_names(net_grid$file, net_grid$id), function(f)
 nets       <- map(panda_results, "panda")
 indegrees  <- map(panda_results, "indegree")
 outdegrees <- map(panda_results, "outdegree")
-head(nets$I12)
 ```
 
 ```{r step3-network-summary, fig.width = 8, fig.height = 4}
@@ -822,6 +819,10 @@ network_summary <- all_networks %>%
   summarise(n_TFs = n_distinct(TF), n_genes = n_distinct(Gene), n_edges = n(),
             mean_weight = mean(Score), median_weight = median(Score), sd_weight = sd(Score),
             min_weight = min(Score), max_weight = max(Score), .groups = "drop")
+```
+
+**Table 3a.** Summary of number of TFs, genes, edges, and edge weights in each of the six networks.
+```{r step3-network-summary2, fig.width = 8, fig.height = 4}
 knitr::kable(network_summary, digits = 3)
 save_result(network_summary, "network_summary")
 
@@ -910,7 +911,7 @@ knitr::include_graphics(file.path(fig_dir, paste0("step3_network_", rep(times, e
 
 **Figure 3b.** The five TFs with the highest weighted out-degree in each network and their ten strongest targets. Node positions are for display only.
 
-All six networks contained 143 TFs, 2,501 genes and 357,643 edges, with similar edge-weight and degree distributions. The same five TFs (Rv0081, Rv0678, Rv0047c, Rv1353c and CsoR/Rv0967) had the highest out-degree in every network, although their top ten targets varied. These hubs have the most ChIP-seq targets in the prior (e.g., 450 for Rv0081), so their high out-degree is expected in every network and does not by itself indicate a drug effect.
+All six networks contained 143 TFs, 2,501 genes and 357,643 edges, with similar edge-weight and degree distributions. The same five TFs (Rv0081, Rv0678, Rv0047c, Rv1353c, and Rv0967) consistently ranked highest in weighted outdegree across all six networks. However, their top ten target genes varied across treatment groups and time points. 
 
 ### 3.3 Differentially active TFs
 
@@ -977,7 +978,6 @@ tf_de <- run_limma(tf_score, "TF") %>%
          significant = adj.P.Val < FDR_CUT) %>%
   arrange(contrast, P.Value)
 save_result(tf_de, "differential_TF_targeting")
-tf_de %>% filter(significant) %>% count(contrast, direction)
 ```
 
 ```{r step3-tf-volcano, fig.width = 10, fig.height = 4}
@@ -1005,7 +1005,6 @@ p_tf_volcano
 ggsave(file.path(fig_dir, "step3_diffTF_volcano.png"), p_tf_volcano, width = 10, height = 4)
 
 tf_hits <- tf_de %>% filter(significant)
-tf_hits %>% select(contrast, TF, delta_score, adj.P.Val, direction)
 ```
 
 **Figure 3c.** Change in TF targeting score (inhibitor − control) at each time point. Labeled TFs are significant (FDR < 0.05; dashed line).
@@ -1042,6 +1041,11 @@ tf_target_summary <- tf_target_sets %>%
              by = c("contrast", "TF")) %>%
   arrange(contrast, adj.P.Val)
 save_result(tf_target_summary, "TF_target_gene_sets_summary")
+```
+
+**Table 3b.** Differentially active TFs at 48h and their changed target genes.
+
+```{r step3-edges2}
 knitr::kable(tf_target_summary, digits = 3)
 ```
 
@@ -1094,9 +1098,9 @@ knitr::include_graphics(file.path(fig_dir, paste0("step3_diff_network_",
 
 **Figure 3d.** Differentially active TFs at 48 h and their ten most changed targets.
 
-No TF showed differential targeting at 12 or 24 h. At 48 h, four TFs were differentially active: **CysB (Rv2282c)**, the cysteine/sulfur regulon activator, had higher targeting with the inhibitor, while **Rv1985c**, **Lsr2 (Rv3597c)**, a global nucleoid-associated regulator, and **Rv2359** (annotated as the zinc uptake regulator Zur/FurB) had lower targeting. Lsr2 and Rv1985c were also among the top ten TFs in Young et al., with the same direction of change, and CysB was among their top ten genes by change in node strength. Each TF had many significantly changed edges. The most strongly up-regulated DE genes (Rv0076c, Rv0077c, Rv1772, Rv1773c, Rv2710) gained edges from Rv1985c, Lsr2 and Rv2359 and lost edges from CysB.
+No TF showed differential targeting at 12 or 24 h. At 48 h, four TFs were differentially active: **CysB (Rv2282c)**, the cysteine/sulfur regulon activator, had higher targeting with the inhibitor, while **Rv1985c**, **Lsr2 (Rv3597c)**, a global nucleoid-associated regulator, and **Rv2359** (annotated as the zinc uptake regulator Zur/FurB) had lower targeting. Each TF had many significantly changed edges. The most strongly up-regulated DE genes (Rv0076c, Rv0077c, Rv1772, Rv1773c, Rv2710) gained edges from Rv1985c, Lsr2 and Rv2359 and lost edges from CysB.
 
-Two caveats apply to these TFs. CysB and Rv2359 have very few ChIP-seq targets in the prior (1 and 9), so their inferred targeting rests almost entirely on co-expression; Rv1985c (144 targets) and Lsr2 (186) are better supported. And an edge represents evidence of a TF–gene relationship, not activation or repression, so "gained" or "lost" refers to targeting, not to switching a gene on or off.
+There is one caveat. CysB and Rv2359 have very few ChIP-seq targets in the prior (1 and 9), so their inferred targeting rests almost entirely on co-expression; Rv1985c (144 targets) and Lsr2 (186) are better supported. 
 
 ### 3.4 Pathways targeted by the differentially active TFs
 
@@ -1122,9 +1126,6 @@ tf_gsea <- edge_de %>%
   ungroup() %>%
   arrange(contrast, TF, padj)
 save_result(tf_gsea, "GSEA_KEGG_TF_specific")
-
-# Significant TF-pathway associations
-tf_gsea %>% filter(padj < FDR_CUT) %>% select(contrast, TF, pathway, NES, padj, size)
 
 # Dot plot: pathways significant for at least one TF, ordered by mean NES across TFs
 top_paths_tf <- tf_gsea %>% filter(padj < FDR_CUT) %>% distinct(pathway) %>% pull(pathway)
@@ -1183,6 +1184,11 @@ pathway_concord_stats <- pathway_concord %>%
             n_expression_only = sum(category == "Expression only"),
             .groups = "drop")
 save_result(pathway_concord_stats, "concordance_pathway_stats")
+```
+
+**Table 3c.** Concordance between TF-specific network GSEA and expression GSEA at 48h.
+
+```{r step3-concordance-pathways2, fig.width = 8, fig.height = 6}
 knitr::kable(pathway_concord_stats, digits = 3)
 
 p_concord <- ggplot(pathway_concord, aes(NES_expression, NES_network, color = category)) +
@@ -1238,8 +1244,12 @@ tf_de_overlap <- tf_hits %>%
          DE_targets = map2_chr(targets, de, ~ paste(intersect(.x, .y), collapse = ";"))) %>%
   select(-targets, -de)
 save_result(tf_de_overlap, "concordance_TF_targets_DE")
-tf_de_overlap %>% select(-DE_targets) %>% knitr::kable(digits = 3)
+```
 
+**Table 3d.** Enrichment of 48h DE genes among the top 100 changed targets of each differentially active TF.
+
+```{r step3-concordance-genes2, fig.width = 7, fig.height = 4}
+tf_de_overlap %>% select(-DE_targets) %>% knitr::kable(digits = 3)
 p_tf_de <- ggplot(tf_de_overlap, aes(TF, pct_DE_targets, fill = direction)) +
   geom_col(width = 0.7) +
   geom_hline(yintercept = tf_de_overlap$pct_DE_background[1], linetype = "dashed", color = "grey40") +
@@ -1262,8 +1272,6 @@ ggsave(file.path(fig_dir, "step3_concordance_TF_targets_DE.png"), p_tf_de, width
 
 Because the networks were built from the same expression data analyzed in Step 2, some agreement between the two analyses is expected; the concordance shows the network is consistent with the expression response rather than independently confirming it. What the network adds is which TFs are associated with the changes, and a shift in catabolic pathways that expression alone did not flag.
 
-**Step 3 summary:** TF rewiring was detectable only at 48 h, when three TFs (Rv1985c, Lsr2 and Rv2359) lost targeting of growth and energy pathways and gained targeting of catabolic pathways, and their changed targets were largely DE genes. CysB showed the mirror-image pattern.
-
 ## Step 4. Gene deep dive
 
 > **TODO — this section is not finished.** Planned content:
@@ -1283,19 +1291,28 @@ Because the networks were built from the same expression data analyzed in Step 2
 
 **How does gene expression change over time?** PknA/PknB inhibition produced a transcriptional response that grew steadily from 12 to 48 h (348 → 876 → 1,340 DE genes vs. the time-matched inactive control). Most responding genes changed progressively in the same direction rather than switching on or off at a particular time. Growth and energy pathways (ribosome, oxidative phosphorylation) and cell-envelope synthesis (mycolic acids) were down-regulated from 12 h, consistent with the known role of PknA/PknB in growth and envelope synthesis. DNA replication, DNA repair and central carbon metabolism followed by 48 h, and mycobactin biosynthesis was up-regulated at 48 h. Together, these changes describe a progressive shift into growth arrest. The small group of Early genes, which respond at 12 h and then level off, are the best candidates for direct, immediate effects of kinase inhibition.
 
-**Are early and late responses driven by different TFs?** With our network approach, we detected differentially active TFs only at 48 h. Three of them (Rv1985c, Lsr2 and Rv2359) lost targeting of the same growth and energy pathways that were down-regulated in expression, and gained targeting of catabolic pathways; CysB showed the opposite pattern. The late response is therefore accompanied by rewiring of a few regulators, including the global regulator Lsr2. We found no TF whose network targeting changed early. This does not mean that early regulation is absent. PknA/PknB act by phosphorylating proteins, including TFs, and phosphorylation can change a TF's activity without changing the co-expression patterns that PANDA relies on; Young et al. proposed this mechanism for TFs such as CsoR and MtrA. Our proposal expected TFs such as CsoR or Rv0081 to change early; the data do not support detectable early network changes for any TF.
+**Are early and late responses driven by different TFs?** With our network approach, we detected differentially active TFs only at 48h; no TF changed its targeting at 12h or 24h. At 48h, three TFs (Rv1985c, Lsr2 and Rv2359) lost targeting of the same growth and energy pathways that were down-regulated in expression, and gained targeting of catabolic pathways, whereas CysB (Rv2282c) showed the opposite pattern. This, however,  does not mean that early regulation is absent. One possible explanation is the cumulative downstream effects of sustained kinase inhibition. Previous studies have found that transcriptional changes following PknA/PknB inhibition increase in magnitude over time and that these perturbations are propagated through transcriptional regulatory networks (Carette et al., 2018; Young et al., 2021). This suggests that regulatory changes may accumulate over time and become detectable only at 48h, although limited statistical power at earlier time points could also explain this result. Statistically, a TF's targeting score sums its edges over all 2,501 genes. Many small changes in different directions partly cancel, and single-sample LIONESS networks are noisy, so the between-sample variance is large relative to the treatment effect.
 
-**Comparison with the original study.** Our time-resolved results agree with the pooled analysis of Young et al. in several ways: Lsr2 and Rv1985c lose targeting with the inhibitor in both analyses, CysB appears among their most changed genes, oxidative phosphorylation is decreased, and mycobactin synthesis is increased. Our analysis adds the timing: oxidative phosphorylation and mycolic acid changes start by 12 h, whereas mycobactin up-regulation and TF rewiring are detectable only at 48 h, the time point at which the original study measured increased mycobactin. One tension remains: the original study measured higher ATP in inhibitor-treated cells at all time points, while oxidative phosphorylation genes were down-regulated. A possible explanation, consistent with the strong ribosome signal, is that arrested cells consume less ATP, so ATP accumulates even as production genes are lowered.
+Additionally, the same five TFs consistently ranked highest in weighted outdegree across all six networks. Although gene expression data can modify inferred regulatory interactions, the use of identical ChIP-seq and protein–protein interaction priors across networks may contribute to similarities in network structure and global edge weight distributions for PANDA network inference. 
+
+**Comparison with the original study.** Comparison with the original study. Our results agree with Young et al. (2021), who built PANDA networks from the same dataset, in several ways. Lsr2 (Rv3597c) and Rv1985c are among their ten TFs with the largest change in targeting, and in both analyses their targeting decreased with the inhibitor. More generally, nine of their top ten TFs lost targeting, consistent with three of our four significant TFs. CysB (Rv2282c) appears among their most differentially targeted genes. At the pathway level, both studies find decreased oxidative phosphorylation and increased mycobactin synthesis.
+Because we analyzed each time point separately, our results also add timing. Oxidative phosphorylation and mycolic acid changes are already present by 12h, whereas mycobactin up-regulation and TF rewiring are detectable only at 48h, the time point at which the original study measured increased mycobactin.
+We identified fewer significant TFs, which likely reflects differences in statistical testing and network construction. Young et al. assessed significance with gene-label permutations and paired edge-level t-tests, neither of which accounts for variation between biological replicates. Our LIONESS-based approach instead estimates one network per sample, so limma tests whether differential targeting exceeds between-sample variability. Under this stricter test, Lsr2 and Rv1985c remain significant, which strengthens their result. The designs also differ. Young et al. pooled samples across time points; our equivalent time-averaged contrast found no significant TF. Their networks also included all 3,974 genes, whereas ours were restricted to the 2,501 genes in the ChIP-seq prior.
+
+**Comparison with expression results.** At the pathway level, network-based and expression-based enrichment results showed substantial concordance. Pathway enrichment scores for each of the four significant TFs were strongly correlated with expression-based enrichment scores at 48h, with ribosome and oxidative phosphorylation significantly enriched in both analyses. However, the network analysis also identified additional pathways, particularly catabolic pathways such as valine, leucine and isoleucine degradation, that did not reach statistical significance in the expression-based analysis. These differences suggest that regulatory network analysis may provide complementary insights into the biological response to kinase inhibition. At the gene level, three of the four TFs showed substantial overlap between their most differentially targeted genes and DE genes: 57–89% of their top 100 differentially targeted genes were DE at 48h, compared with a background proportion (expected value) of 36%. However, the expression-based and network-based GSEA were performed using different gene universes (3,974 versus 2,501 genes). Differences in pathway enrichment may therefore partly reflect differences in gene coverage rather than distinct biological information captured by the two approaches. Rv2282c showed the opposite targeting of the other three TFs, but it should be interpreted with caution. It has no binding sites in the ChIP-seq prior, so its edges come mainly from protein interactions and co-expression. 
+
+**Biological interpretation.** The pathway results suggest a potential shift in regulatory targeting away from growth-associated processes and towards catabolism. Rv1985c, Rv3597c (Lsr2) and Rv2359 showed decreased targeting of genes involved in ribosome function, oxidative phosphorylation, mycolic acid biosynthesis and ABC transport, alongside increased targeting of genes involved in amino acid degradation and other catabolic pathways. This pattern is consistent with the established roles of PknA and PknB in bacterial growth, cell division and cell-envelope homeostasis (Carette et al., 2018). In particular, Lsr2 is a global transcriptional regulator that is phosphorylated by PknB, which reduces its DNA binding (Alqaseer et al., 2019). This provides a potential link between kinase inhibition and the observed changes in Lsr2 targeting. However, because PANDA targeting reflects the co-expression of a TF's targets rather than direct DNA binding, the direction of this change cannot be compared directly with binding measurements.
+
 
 ## Limitations
 
 - **Expression data:** only log2CPM values were available, so count-based methods (`voom`, DESeq2) could not be used, and we relied on the authors' batch correction for plots and networks. The 0 h DMSO baselines were not consistent across experiments (Step 1), so we did not compare against baseline.
 - **DE cutoff and response groups:** the |log2FC| > 0.5 cutoff was chosen after inspecting the results. Because the groups are defined by when a gene crosses this cutoff, they partly reflect effect size rather than timing alone.
 - **Pathway annotation:** GO enrichment was not possible, and many up-regulated genes are not in any KEGG pathway, so enrichment mainly describes down-regulated processes.
-- **Network coverage:** the ChIP-seq prior covers 2,501 of 3,974 genes (63%), so the network says nothing about the remaining genes. Two of the four TFs (CysB and Rv2359) have very few ChIP-seq targets, so their results rest mostly on co-expression.
-- **Network statistics:** each network was built from only 9 samples, and LIONESS single-sample estimates are noisy, which limits power, especially at early time points with smaller effects. The limma models for TF targeting did not account for the correlation between replicates of the same experiment (as was done in Step 2), so their p-values may be optimistic.
-- **Interpretation of edges:** PANDA edges are correlational evidence of a TF–gene relationship. They do not indicate activation or repression, and they are not proof of direct regulation.
-- **Circularity:** the networks are built from the same expression data as Step 2, so agreement between the two analyses is partly expected.
+- **Network coverage:** The networks include only the 2,501 genes in the ChIP-seq prior (63% of the 3,974 measured genes), so they say nothing about the remaining genes. The prior is also incomplete, which may bias network inference. Two of the four TFs (CysB and Rv2359) have very few ChIP-seq targets, so their results rest mostly on co-expression. Finally, because the network and expression GSEA used different gene universes, part of the difference between their pathway results may reflect gene coverage rather than biology.
+- **Statistical power:** Each condition-level network was built from only 9 samples, and single-sample LIONESS estimates are noisy. This limits power, especially at the early time points, where effects are smaller.
+- **Model assumptions:** All LIONESS networks are derived from a shared aggregate network, so the sample estimates are not fully independent. In addition, unlike Step 2, the limma models for TF targeting did not account for the correlation between replicates from the same experiment, so their p-values may be optimistic.
+- **Target-set cutoff:** The DE concordance analysis used the 100 most differentially targeted genes per TF. This cutoff is arbitrary and may affect the observed overlap.
 
 ## Future directions
 
@@ -1305,7 +1322,7 @@ Because the networks were built from the same expression data analyzed in Step 2
 - **Use raw counts** with `voom` or DESeq2, and account for replicate correlation in the network tests.
 - **Broaden annotation** with GO terms from Mtb-specific resources (e.g., Mycobrowser or QuickGO) so that up-regulated genes are better characterized.
 - **Validate experimentally** the roles of Lsr2 and Rv1985c, for example with knockout or knockdown strains treated with the inhibitor, or ChIP-seq after inhibition.
-- **Add earlier time points** (before 12 h) to capture the direct response to kinase inhibition.
+- **Integrate phosphorylation data** Because PknA/PknB act by phosphorylating TFs, combining the phosphoproteomic data from this experiment (Carette et al., 2018) with the network could detect early changes in TF activity that occur before their target genes change expression.
 
 # References
 
@@ -1320,10 +1337,3 @@ Because the networks were built from the same expression data analyzed in Step 2
 - Smyth GK, Michaud J, Scott HS. Use of within-array replicate spots for assessing differential expression in microarray experiments. *Bioinformatics.* 2005;21:2067–2075. (`duplicateCorrelation`)
 - Korotkevich G, et al. Fast gene set enrichment analysis. *bioRxiv.* 2016. doi:10.1101/060012 (fgsea)
 - Kanehisa M, Goto S. KEGG: Kyoto Encyclopedia of Genes and Genomes. *Nucleic Acids Res.* 2000;28:27–30.
-- Group 7. BST 280 Final Project Proposal. 2026.
-
-# Session information
-
-```{r session}
-sessionInfo()
-```
