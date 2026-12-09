@@ -1283,16 +1283,27 @@ Because the networks were built from the same expression data analyzed in Step 2
 
 ## Step 4. Gene deep dive
 
-> **TODO — this section is not finished.** Planned content:
+> **Gene choice:** Rv0077c.
 >
-> - **Gene choice:** a gene highlighted by both Steps 2 and 3, for example Rv1772 or Rv1773c (top up-regulated at every time point and among the changed targets of Rv1985c and Lsr2), or Rv0076c/Rv0077c (largest fold changes).
-> - **NCBI Gene:** function, operon, known regulators and any link to PknA/PknB or the TFs identified in Step 3.
-> - **UCSC Genome Browser:** a track for *M. tuberculosis* H37Rv around the gene (e.g., a custom BED track of its log2 fold changes and the ChIP-seq binding sites of the Step 3 TFs), with a screenshot.
-> - **Interpretation:** why this gene responds when it does, and which TF may drive it.
+> We selected Rv0077c because its large absolute fold change suggested a potentially interesting temporal expression pattern. Although it was not among the prominent targets in the major PANDA regulatory networks, differential network analysis revealed that its predicted regulatory relationships changed at 48 h. Specifically, Rv0077c gained targeting from Rv1985c, Lsr2 (Rv3597c), and Rv2359, while losing targeting from CysB (Rv2282c). It is not only strongly upregulated following PknA/PknB inhibition, but also exhibits changes in its predicted regulatory relationships, making it an interesting candidate for further investigation of its regulatory context and potential transcriptional regulators.
+>
+> | Attribute        | Description              |
+> |------------------|--------------------------|
+> | Organism         | *M. Tuberculosis,* H37Rv |
+> | Strand           | complement               |
+> | Gene Type        | protein-coding (CDS)     |
+> | Gene Name        | oxidoreductase           |
+> | Known regulators | Rv0078 (suspected)       |
+>
+> Table 4a: NCBI Data for Rv0077c
+>
+> Recent literature suggests some insight into the regulation and function of Rv0077c. Samanovic et al. (2018) predicted that neighboring CDS Rv0078 acts as a transcriptional repressor of Rv0077c, and that inducing Rv0077c expression with cytokinins leads to a loss of acid-fast staining in *M. tuberculosis*. In 2024, Yan et al. found that reduced repression of Rv0078 corresponded with Rv0077c resistance to TB drugs delamanid and pretomanid by metabolizing their activated forms. These findings suggest that Rv0077c is involved in how *M. tuberculosis* responds to chemical and metabolic stress. This is particularly interesting in the context of PknA/PknB inhibition, since changes in Rv0077c expression could reflect broader changes in bacterial stress responses or metabolism following kinase inhibition. Thus, our custom UCSC track highlights the genomic context and regulatory relationship of both Rv0077c and its suggested transcriptional repressor, Rv0078.
 
-```{r step4-placeholder, eval = FALSE}
-# TODO: code for the gene deep dive (e.g., writing a BED file for the UCSC custom track)
+```{r step4-bed_file_script, eval = FALSE}
+# BED file for  UCSC custom track
 ```
+
+Figure 4a: Custom UCSC genome track displaying Rv0077c with the available ChIP-seq binding sites for the TFs identified in Step 3 (Rv1985c, Lsr2/Rv3597c, Rv2359, and CysB/Rv2282c); with suggested transcriptional repressor, Rv0078.
 
 # Results
 
@@ -1343,3 +1354,5 @@ Additionally, the same five TFs consistently ranked highest in weighted outdegre
 - Smyth GK, Michaud J, Scott HS. Use of within-array replicate spots for assessing differential expression in microarray experiments. *Bioinformatics.* 2005;21:2067–2075. (`duplicateCorrelation`)
 - Korotkevich G, et al. Fast gene set enrichment analysis. *bioRxiv.* 2016. <doi:10.1101/060012> (fgsea)
 - Kanehisa M, Goto S. KEGG: Kyoto Encyclopedia of Genes and Genomes. *Nucleic Acids Res.* 2000;28:27–30.
+- Samanovic, M. I., Hsu, H. C., Jones, M. B., Jones, V., McNeil, M. R., Becker, S. H., Jordan, A. T., Strnad, M., Xu, C., Jackson, M., Li, H., & Darwin, K. H. (2018). Cytokinin Signaling in Mycobacterium tuberculosis. *mBio*, *9*(3), e00989-18. <https://doi.org/10.1128/mBio.00989-18>
+- Yan MY, Li H, Qu YM, Li SS, Zheng D, Guo XP, Wu Z, Lu J, Pang Y, Li W, Yang J, Zhan L, Sun YC. CRISPR Screening and Comparative LC-MS Analysis Identify Genes Mediating Efficacy of Delamanid and Pretomanid against Mycobacterium tuberculosis. Adv Sci (Weinh). 2024 Oct;11(39):e2400176. doi: 10.1002/advs.202400176. Epub 2024 Aug 20. PMID: 39162029; PMCID: PMC11497083.
