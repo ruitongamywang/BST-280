@@ -1283,9 +1283,11 @@ Because the networks were built from the same expression data analyzed in Step 2
 
 ## Step 4. Gene deep dive
 
-> **Gene choice:** Rv0077c.
+> ### **4.1 Gene choice and findings:** Rv0077c.
 >
 > We selected Rv0077c because its large absolute fold change suggested a potentially interesting temporal expression pattern. Although it was not among the prominent targets in the major PANDA regulatory networks, differential network analysis revealed that its predicted regulatory relationships changed at 48 h. Specifically, Rv0077c gained targeting from Rv1985c, Lsr2 (Rv3597c), and Rv2359, while losing targeting from CysB (Rv2282c). It is not only strongly upregulated following PknA/PknB inhibition, but also exhibits changes in its predicted regulatory relationships, making it an interesting candidate for further investigation of its regulatory context and potential transcriptional regulators.
+>
+> ### 4.2 Gene Attributes (NCBI)
 >
 > | Attribute        | Description              |
 > |------------------|--------------------------|
@@ -1297,22 +1299,26 @@ Because the networks were built from the same expression data analyzed in Step 2
 >
 > Table 4a: NCBI Data for Rv0077c
 >
+> ### 4.3 Literature
+>
 > Recent literature suggests some insight into the regulation and function of Rv0077c. Samanovic et al. (2018) predicted that neighboring CDS Rv0078 acts as a transcriptional repressor of Rv0077c, and that inducing Rv0077c expression with cytokinins leads to a loss of acid-fast staining in *M. tuberculosis*. In 2024, Yan et al. found that reduced repression of Rv0078 corresponded with Rv0077c resistance to TB drugs delamanid and pretomanid by metabolizing their activated forms. These findings suggest that Rv0077c is involved in how *M. tuberculosis* responds to chemical and metabolic stress. This is particularly interesting in the context of PknA/PknB inhibition, since changes in Rv0077c expression could reflect broader changes in bacterial stress responses or metabolism following kinase inhibition. Thus, our custom UCSC track highlights the genomic context and regulatory relationship of both Rv0077c and its suggested transcriptional repressor, Rv0078.
 >
-> ### BED file:
+> ### 4.4 BED file:
 
-```{}
+```         
 browser position NC_000962.3:85400-87300
 browser hide all
 track name="Rv0077c_locus" description="Rv0077c and Rv0078 (H37Rv NC_000962.3)" visibility=pack itemRgb="On" useScore=0
-NC_000962.3	85635	86466	Rv0077c_oxidoreductase	0	-	85635	86466	31,119,180
-NC_000962.3	86527	87133	Rv0078_putative_repressor_TetR	0	+	86527	87133	214,39,40
-NC_000962.3	86466	86527	Rv0077c-Rv0078_intergenic	0	.	86466	86527	120,120,120
+NC_000962.3 85635   86466   Rv0077c_oxidoreductase  0   -   85635   86466   31,119,180
+NC_000962.3 86527   87133   Rv0078_putative_repressor_TetR  0   +   86527   87133   214,39,40
+NC_000962.3 86466   86527   Rv0077c-Rv0078_intergenic   0   .   86466   86527   120,120,120
 track name="Rv0078_ChIPseq" description="Rv0078 ChIP-seq peak (Minch 2015; center 86505, +/-100bp window). Rv0078 OE: Rv0077c REP log2FC -1.44; Rv0078 IND +3.52" visibility=pack itemRgb="On" useScore=0
-NC_000962.3	86404	86605	Rv0078_peak_REP_Rv0077c	0	.	86404	86605	214,39,40
+NC_000962.3 86404   86605   Rv0078_peak_REP_Rv0077c 0   .   86404   86605   214,39,40
 ```
 
-![](images/Screenshot 2026-12-09 at 10.44.29 PM.png)
+### 4.5 UCSC Gene Track
+
+![](images/step4_customtrack.png)
 
 Figure 4a: Custom UCSC genome track showing Rv0077c, its neighbor and suggested repressor Rv0078, and the Rv0078 ChIP-seq peak in the shared intergenic region (Minch et al. 2015). No ChIP-seq peaks were available at this locus for Rv1985c, Lsr2, Rv2359 or CysB. **Track URL:** <https://genome.ucsc.edu/s/scaryravioli/Rv0077c_Rv0078>
 
@@ -1367,4 +1373,4 @@ Additionally, the same five TFs consistently ranked highest in weighted outdegre
 - Kanehisa M, Goto S. KEGG: Kyoto Encyclopedia of Genes and Genomes. *Nucleic Acids Res.* 2000;28:27–30.
 - Samanovic, M. I., Hsu, H. C., Jones, M. B., Jones, V., McNeil, M. R., Becker, S. H., Jordan, A. T., Strnad, M., Xu, C., Jackson, M., Li, H., & Darwin, K. H. (2018). Cytokinin Signaling in Mycobacterium tuberculosis. *mBio*, *9*(3), e00989-18. <https://doi.org/10.1128/mBio.00989-18>
 - Yan MY, Li H, Qu YM, Li SS, Zheng D, Guo XP, Wu Z, Lu J, Pang Y, Li W, Yang J, Zhan L, Sun YC. CRISPR Screening and Comparative LC-MS Analysis Identify Genes Mediating Efficacy of Delamanid and Pretomanid against Mycobacterium tuberculosis. Adv Sci (Weinh). 2024 Oct;11(39):e2400176. doi: 10.1002/advs.202400176. Epub 2024 Aug 20. PMID: 39162029; PMCID: PMC11497083.
-- Minch KJ, Rustad TR, et al. The DNA-binding network of *Mycobacterium tuberculosis*. *Nature Communications* 6:5829 (2015). doi:10.1038/ncomms6829
+- Minch KJ, Rustad TR, et al. The DNA-binding network of *Mycobacterium tuberculosis*. *Nature Communications* 6:5829 (2015). <doi:10.1038/ncomms6829>
