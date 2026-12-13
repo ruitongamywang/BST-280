@@ -1,0 +1,13 @@
+type,time,treatment,top5
+In-degree (genes),12h,Control,"Rv2107, Rv1116, Rv0167, Rv1795, Rv2145c"
+In-degree (genes),12h,Inhibitor,"Rv2107, Rv1116, Rv0167, Rv1795, Rv2145c"
+In-degree (genes),24h,Control,"Rv2107, Rv0167, Rv1116, Rv1795, Rv2145c"
+In-degree (genes),24h,Inhibitor,"Rv2107, Rv1116, Rv0167, Rv1795, Rv2145c"
+In-degree (genes),48h,Control,"Rv2107, Rv0167, Rv1116, Rv1795, Rv2145c"
+In-degree (genes),48h,Inhibitor,"Rv2107, Rv0167, Rv1116, Rv1795, Rv2145c"
+Out-degree (TFs),12h,Control,"Rv0081, Rv0678, Rv1353c, Rv0967, Rv0047c"
+Out-degree (TFs),12h,Inhibitor,"Rv0081, Rv0678, Rv1353c, Rv0967, Rv0047c"
+Out-degree (TFs),24h,Control,"Rv0081, Rv0678, Rv1353c, Rv0967, Rv0047c"
+Out-degree (TFs),24h,Inhibitor,"Rv0081, Rv0678, Rv1353c, Rv0967, Rv0047c"
+Out-degree (TFs),48h,Control,"Rv0081, Rv0678, Rv1353c, Rv0967, Rv0047c"
+Out-degree (TFs),48h,Inhibitor,"Rv0081, Rv0678, Rv1353c, Rv0967, Rv0047c"
