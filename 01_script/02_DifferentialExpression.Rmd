@@ -152,12 +152,13 @@ write_csv(res_all, here("03_results", "step2_limma_all_genes.csv"))
 **Number of DE genes** (FDR < 0.05 and |logFC| above the cutoff):
 
 ```{r de-counts, fig.width = 6, fig.height = 4}
+
 # Filter to significant genes and tabulate up and down regulation by time point
 n_de <- res_all %>%
   filter(status != "NS") %>%
-  count(time, status) %>%
-  complete(time, 
-           status, 
+  dplyr::count(time, status) %>%
+  complete(time,
+           status,
            fill = list(n = 0))
 
 # Save to results
@@ -225,6 +226,54 @@ ggsave("../02_figures/step2_volcano_plots.png",
        width = 12, 
        height = 4)
 ```
+
+
+####### new, chenhan's try
+
+```{r volcano, fig.width = 12, fig.height = 4}
+
+# Define plotting colors 
+status_cols <- c(Up = "firebrick", Down = "steelblue", NS = "grey70")
+
+# NEW: genes to always label
+genes_to_show <- c("Rv0077c", "Rv0076c")
+
+# NEW: top 5 genes per time point, plus the genes above
+top5 <- res_all %>%
+  group_by(time) %>%
+  filter(row_number(adj.P.Val) <= 5 | gene %in% genes_to_show) %>%
+  ungroup()
+
+# Create volcano plot
+ggplot(res_all, 
+       aes(logFC, 
+           -log10(adj.P.Val), 
+           color = fct_rev(status))) +
+  geom_point(size = 0.8, 
+             alpha = 0.7) +
+  # NEW: black circle around the highlighted genes
+  geom_point(data = filter(res_all, gene %in% genes_to_show),
+             shape = 21, size = 2.5, color = "black", stroke = 0.8) +
+  geom_text_repel(data = top5, 
+                  aes(label = gene), 
+                  color = "black", 
+                  size = 2.8) +
+  scale_color_manual(values = status_cols) +
+  facet_wrap(~ time, scales = "free_y") +
+  labs(title = "Volcano plots", 
+       x = "log-fold-change", 
+       y = "-log10(FDR)", 
+       color = NULL,
+       caption = "Labels: 5 lowest-FDR genes per time point, plus Rv0077c and Rv0076c") +
+  theme_classic()
+
+# # Save plots
+# ggsave("../02_figures/step2_volcano_plots.png", 
+#        width = 12, 
+#        height = 4)
+
+```
+
 
 **MA plots** 
 
