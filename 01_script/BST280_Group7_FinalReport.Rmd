@@ -71,6 +71,7 @@ BiocManager::install(c("limma", "SummarizedExperiment", "fgsea", "netZooR"))
 ```
 
 ```{r packages}
+
 library(here)                  # project-relative file paths
 library(SummarizedExperiment)  # container for the expression data
 library(limma)                 # differential expression
@@ -88,6 +89,9 @@ library(reticulate)            # Python backend used by netZooR
 library(tidyverse)             # loaded last so dplyr's filter(), first(), etc. take priority
 py_require(c("numpy", "pandas", "scipy", "joblib"))   # Python packages needed by pandaPy / lionessPy
 
+
+reticulate::use_virtualenv("C:/pyenv/panda311", required = TRUE)
+
 # Output folders
 fig_dir <- here("02_figures")
 res_dir <- here("03_results")
@@ -99,6 +103,7 @@ FDR_CUT <- 0.05                      # false discovery rate cutoff
 LFC_MIN <- 0.5                       # minimum |log2 fold change| for DE genes (0.5 = 1.4-fold)
 times   <- c("12h", "24h", "48h")    # treated time points
 set.seed(280)                        # reproducible permutations (fgsea) and layouts
+
 ```
 
 ### Load the data
@@ -138,19 +143,55 @@ The sample sheet confirms that T4 is the active inhibitor and T10 the inactive c
 
 ### 1.1 Checking the batch correction
 
+```{r step1-setup}
+
+# Step 1 uses DMSO/T4/T10 and 0hr..48hr; keep the group's meta for later steps
+meta_group <- meta
+meta$treatment <- dplyr::recode(as.character(meta$treatment),
+                                Inhibitor = "T4", Control = "T10", .default = as.character(meta$treatment))
+meta$time <- sub("h$", "hr", sub("hr$", "h", as.character(meta$time)))   # "12h" or "12hr" -> "12hr"
+
+# Objects this step needs from the document's setup chunk:
+#   expr    = raw log2CPM, genes x 69 samples          (earlier called lcpm)
+#   expr_bc = authors' batch-corrected log2CPM          (earlier called lcpm_rb)
+#   meta    = sample table: sample, treatment, time, experiment
+#   fig_dir, res_dir = folders where figures and tables are saved
+# If your setup still uses the old names, add there:  expr <- lcpm; expr_bc <- lcpm_rb
+stopifnot(exists("expr"), exists("expr_bc"), exists("meta"),
+          exists("fig_dir"), exists("res_dir"))
+stopifnot(identical(colnames(expr), meta$sample),
+          identical(colnames(expr_bc), meta$sample))
+
+# Fix the order of each grouping (used by legends, heatmap columns and the limma model)
+meta$treatment  <- factor(meta$treatment,  levels = c("DMSO", "T4", "T10"))
+meta$time       <- factor(meta$time,       levels = c("0hr", "12hr", "24hr", "48hr"))
+meta$experiment <- factor(meta$experiment, levels = c("exp6", "exp8", "exp9"))
+stopifnot(!anyNA(meta$treatment), !anyNA(meta$time), !anyNA(meta$experiment))
+
+# One shared set of colors and shapes for every Step 1 figure
+col_trt  <- c(DMSO = "grey60", T4 = "#C2601F", T10 = "#4E2C12")
+col_time <- c("0hr" = "#B8D8B0", "12hr" = "#8FD07A", "24hr" = "#5B9E3B", "48hr" = "#2F6A1F")
+col_exp  <- c(exp6 = "#C8A2C8", exp8 = "#8E97C9", exp9 = "#5E4E6E")
+shp_trt  <- c(DMSO = 16, T4 = 17, T10 = 15)          # circle, triangle, square
+step1_colors <- list(treatment = col_trt, time = col_time, experiment = col_exp)
+
+# Biological groups (treatment x time), used in 1.1 and 1.3
+group_tt <- factor(paste(meta$treatment, meta$time, sep = "_"))
+
+```
+
+
 We tried to rebuild the authors' batch-corrected matrix with limma's `removeBatchEffect()`, removing experiment as the batch in three ways, and compared each adjustment (corrected − raw) with the authors' adjustment.
 
-```{r step1-batch-check}
-# Biological groups to protect while removing batch
-group_tt <- factor(paste(meta$compound, meta$time, sep = "_"))
 
-# Variant A: remove experiment, protecting compound x time
+```{r step1-batch-check}
+# Variant A: remove experiment, protecting treatment x time
 rbA <- removeBatchEffect(expr, batch = meta$experiment, design = model.matrix(~ group_tt))
 # Variant B: remove experiment with no design
 rbB <- removeBatchEffect(expr, batch = meta$experiment)
-# Variant C: correct each compound separately (DMSO with T4)
+# Variant C: correct each arm separately (DMSO + T4 together, T10 on its own)
 rbC <- expr
-for (g in list(meta$compound != "T10", meta$compound == "T10")) {
+for (g in list(meta$treatment != "T10", meta$treatment == "T10")) {
   rbC[, g] <- removeBatchEffect(expr[, g], batch = droplevels(meta$experiment[g]),
                                 design = model.matrix(~ droplevels(group_tt[g])))
 }
@@ -168,32 +209,30 @@ batch_check
 summary(as.vector(abs(rbA - expr_bc)))
 ```
 
-Variant A (removing experiment while protecting compound x time) matched the authors' correction best (r ≈ 0.94; median absolute difference ≈ 0.07 log2 units, with rare values up to ≈ 2.7). The authors' correction is therefore the same kind, though with settings we could not recover exactly, so **we use the authors' corrected matrix as provided.**
+Variant A (removing experiment while protecting treatment x time) matched the authors' correction best (r ≈ 0.94; median absolute difference ≈ 0.07 log2 units, with rare values up to ≈ 2.7). The authors' correction is therefore the same kind, though with settings we could not recover exactly, so **we use the authors' corrected matrix as provided.**
+
 
 ### 1.2 Principal component analysis
 
 ```{r step1-pca, fig.width = 11, fig.height = 4.5}
-# Shared colors and shapes for Step 1 plots
-col_time <- c("0h" = "#B8D8B0", "12h" = "#8FD07A", "24h" = "#5B9E3B", "48h" = "#2F6A1F")
-col_exp  <- c(exp6 = "#C8A2C8", exp8 = "#8E97C9", exp9 = "#5E4E6E")
-shp_cmp  <- c(DMSO = 16, T4 = 17, T10 = 15)   # circle, triangle, square
 
-# PCA on samples (genes centered, not scaled); returns scores and % variance explained
+# PCA on samples (genes centered, not scaled).
+# Returns the prcomp object, sample scores for PC1-PC5, and % variance explained
 run_pca <- function(mat) {
   p <- prcomp(t(mat), center = TRUE, scale. = FALSE)
-  list(scores = cbind(meta, p$x[, 1:5]),
+  list(pca    = p,
+       scores = cbind(meta, p$x[, 1:5]),
        varexp = round(100 * p$sdev^2 / sum(p$sdev^2), 1))
 }
 pca_raw <- run_pca(expr)
 pca_bc  <- run_pca(expr_bc)
 
-# PC1 vs PC2, colored by time or experiment, shaped by compound
+# PC1 vs PC2, colored by time or experiment, shaped by treatment
 plot_pca <- function(pca, color, title) {
-  pal <- if (color == "time") col_time else col_exp
-  ggplot(pca$scores, aes(PC1, PC2, color = .data[[color]], shape = compound)) +
+  ggplot(pca$scores, aes(PC1, PC2, color = .data[[color]], shape = treatment)) +
     geom_point(size = 2.8, alpha = 0.9) +
-    scale_color_manual(values = pal) +
-    scale_shape_manual(values = shp_cmp) +
+    scale_color_manual(values = step1_colors[[color]]) +
+    scale_shape_manual(values = shp_trt) +
     labs(title = title,
          x = paste0("PC1 (", pca$varexp[1], "%)"),
          y = paste0("PC2 (", pca$varexp[2], "%)")) +
@@ -211,13 +250,84 @@ p_time
 
 ggsave(file.path(fig_dir, "step1_PCA_by_batch.png"), p_batch, width = 11, height = 4.5)
 ggsave(file.path(fig_dir, "step1_PCA_by_time.png"),  p_time,  width = 11, height = 4.5)
+
 ```
 
-**Figure 1a–b.** PCA of all 69 samples before and after batch correction, colored by experiment (top) and by time (bottom). Shapes show the compound (T4 = inhibitor, T10 = control).
+**Figure 1a–b.** PCA of all 69 samples before and after batch correction, colored by experiment (top) and by time (bottom). Shapes show the treatment (T4 = inhibitor, T10 = control).
+
+To decide how many components carry real signal, we compared the variance explained by each PC with the same data after shuffling each gene's values across samples.
+
+```{r step1-scree, fig.width = 10, fig.height = 4.5}
+
+# % variance explained by every PC of the corrected data (not rounded)
+ve_all <- 100 * pca_bc$pca$sdev^2 / sum(pca_bc$pca$sdev^2)
+
+# Baseline: shuffle each gene across samples (destroys structure), average of 10 shuffles
+set.seed(1619)
+ve_shuf <- rowMeans(replicate(10, {
+  sh <- t(apply(expr_bc, 1, sample))
+  s  <- prcomp(t(sh))$sdev^2
+  100 * s / sum(s)
+}))
+n_keep <- which(ve_all <= ve_shuf)[1] - 1          # PCs above the shuffled baseline
+
+k   <- 15
+grn <- unname(col_time["48hr"])
+
+scree <- rbind(data.frame(PC = 1:k, varexp = pca_raw$varexp[1:k], data = "Raw"),
+               data.frame(PC = 1:k, varexp = ve_all[1:k],          data = "Batch-corrected"),
+               data.frame(PC = 1:k, varexp = ve_shuf[1:k],         data = "Shuffled"))
+scree$keep <- scree$data == "Batch-corrected" & scree$PC <= n_keep
+
+theme_scree <- theme_classic(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"), legend.position = "none")
+
+p_scree <- ggplot(scree, aes(PC, varexp, color = data, linetype = data)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(aes(alpha = ifelse(data == "Batch-corrected" & !keep, 0.4, 1)),
+             size = ifelse(scree$keep, 2.8, 1.8)) +
+  scale_alpha_identity() +
+  scale_color_manual(values = c("Raw" = "grey70", "Batch-corrected" = grn, "Shuffled" = "grey45")) +
+  scale_linetype_manual(values = c("Raw" = "solid", "Batch-corrected" = "solid", "Shuffled" = "dashed")) +
+  annotate("text", x = 2.3, y = pca_raw$varexp[1], label = "raw", hjust = 0, color = "grey55") +
+  annotate("text", x = 2.3, y = ve_all[2] + 2, label = "batch-corrected", hjust = 0, color = grn) +
+  annotate("text", x = k, y = ve_shuf[k] + 2, label = "shuffled data", hjust = 1, color = "grey45") +
+  annotate("text", x = 8, y = 25, label = paste(n_keep, "PCs above shuffled data"),
+           color = grn, fontface = "bold", size = 4.5) +
+  scale_x_continuous(breaks = c(1, 5, 10, 15)) +
+  labs(x = "PC", y = "Variance explained (%)") +
+  theme_scree
+
+cum <- data.frame(PC = seq_along(ve_all), cumvar = cumsum(ve_all))
+p_cum <- ggplot(cum, aes(PC, cumvar)) +
+  geom_line(color = "grey45", linewidth = 0.8) +
+  annotate("segment", x = n_keep, xend = n_keep, y = 0, yend = cum$cumvar[n_keep],
+           linetype = "dashed", color = grn) +
+  annotate("point", x = n_keep, y = cum$cumvar[n_keep], color = grn, size = 3) +
+  annotate("text", x = n_keep + 3, y = cum$cumvar[n_keep] - 8, hjust = 0, color = grn,
+           label = sprintf("%d PCs: %.0f%%", n_keep, cum$cumvar[n_keep])) +
+  scale_y_continuous(limits = c(0, 100), expand = c(0, 0)) +
+  scale_x_continuous(breaks = c(1, 20, 40, 69)) +
+  labs(x = "Number of PCs", y = "Cumulative variance (%)") +
+  theme_scree
+
+p_var <- (p_scree | p_cum) + plot_layout(widths = c(2, 1)) +
+  plot_annotation(
+    title    = sprintf("PC1 and PC2 hold ~%.0f%% of the variance", ve_all[1] + ve_all[2]),
+    subtitle = sprintf("Batch correction: PC1 %.1f%% → %.1f%%, PC2 %.1f%% → %.1f%%",
+                       pca_raw$varexp[1], ve_all[1], pca_raw$varexp[2], ve_all[2]),
+    theme = theme(plot.title = element_text(face = "bold", size = 14)))
+p_var
+ggsave(file.path(fig_dir, "step1_scree.png"), p_var, width = 10, height = 4.5, dpi = 300)
+
+```
+
+**Figure 1c.** After batch correction, PC1 and PC2 together explained about 68% of the variance. Correction moved variance from PC1 (48.9% → 38.1%) to PC2 (22.7% → 29.6%), which suggests batch had inflated PC1 in the raw data. The curve flattens after PC3, and only the first five PCs explained more variance than shuffled data. Together they captured 83% of the total. We therefore treat PC1–PC5 as the informative structure, and the remaining PCs as noise.
 
 To quantify what each component captures, we regressed each of the first five PC scores on experiment, time and compound and recorded the R².
 
 ```{r step1-pca-r2}
+
 # R-squared of a PC regressed on one sample variable
 r2 <- function(pc, var, scores) summary(lm(scores[[pc]] ~ scores[[var]]))$r.squared
 
@@ -232,101 +342,227 @@ pc_r2 <- map_dfr(paste0("PC", 1:5), function(pc) {
   mutate(across(-PC, ~ round(.x, 2)))
 knitr::kable(pc_r2)
 write_csv(pc_r2, file.path(res_dir, "step1_batch_check_R2.csv"))
+
 ```
 
-In the raw data, PC1 (`r pca_raw$varexp[1]`% of variance) was explained mainly by experimental batch (R² = `r pc_r2$R2_batch_raw[1]`). After correction, batch explained almost none of the variation in any of the top five components. In the corrected data:
 
-- **PC1 (`r pca_bc$varexp[1]`%)** separated the 0 h DMSO baselines from all treated samples, inhibitor and control alike. Because DMSO samples exist only at 0 h, this component reflects time in culture rather than the drug (its high R² for compound comes from DMSO also marking 0 h).
-- **PC2 (`r pca_bc$varexp[2]`%)** separated the inhibitor (T4) from the inactive control (T10) (compound R² = `r pc_r2$R2_compound_corrected[2]`), so it captures the drug-specific response.
+This table suggests that, in the raw data, PC1 (`r pca_raw$varexp[1]`% of variance) was explained mainly by experimental batch (R² = `r pc_r2$R2_batch_raw[1]`). After correction, batch explained almost none of the variation in any of the top five components. In the corrected data:
+
+- **PC1 (`r pca_bc$varexp[1]`%)** separated the 0 h DMSO baselines from all treated samples, inhibitor and control alike. Because DMSO samples exist only at 0 h, this component reflects time in culture rather than the drug (its high R² for treatment comes from DMSO also marking 0 h).
+- **PC2 (`r pca_bc$varexp[2]`%)** separated the inhibitor (T4) from the inactive control (T10) (treatment R² = `r pc_r2$R2_treatment_corrected[2]`), so it captures the drug-specific response.
+
 
 ### 1.3 Genes driving PC1 and PC2
 
-To interpret the two components, we listed the genes with the largest loadings and checked how many of PC2's top genes are among the top 50 DE genes between T4 and T10 at 48 h (a quick limma comparison on the corrected data).
+To interpret the two PCs, we listed the genes with the largest loadings and checked how many of PC2's top genes are among the top 50 DE genes between T4 and T10 at 48 h (a quick limma comparison on the corrected data).
 
 ```{r step1-loadings, fig.width = 16, fig.height = 7.5}
-# PCA on the batch-corrected data; loadings for PC1 and PC2
-p_bc     <- prcomp(t(expr_bc), center = TRUE, scale. = FALSE)
-loadings <- p_bc$rotation[, 1:2]
-ve       <- round(100 * p_bc$sdev^2 / sum(p_bc$sdev^2))   # % variance, for titles
 
-# Top 50 genes by |log2FC| between T4 and T10 at 48 h (simple limma model, for reference only)
-des_tt <- model.matrix(~ 0 + group_tt)
-colnames(des_tt) <- levels(group_tt)
-fit_tt <- eBayes(contrasts.fit(lmFit(expr_bc, des_tt),
-                               makeContrasts(T4_48h - T10_48h, levels = des_tt)))
-tt      <- topTable(fit_tt, number = Inf)
-top_dge <- head(rownames(tt)[order(-abs(tt$logFC))], 50)
+# Loadings for PC1 and PC2 of the batch-corrected PCA from 1.2
+loadings <- pca_bc$pca$rotation[, 1:2]
 
-# Top-loading genes for one PC, flagged if they are among the top 50 DE genes
+# Genes reported by Carette et al. 2018 (inhibitor vs. control, 48 h; |log2FC| > 1, P < 1e-4)
+library(readxl)
+s2  <- here("data", "Carette_2018_tableS2.xlsx")
+up  <- read_excel(s2, sheet = 2, skip = 2)$RV
+dn  <- read_excel(s2, sheet = 3, skip = 2)$RV
+carette <- c(up, dn)
+
+# Top-loading genes for one PC, labelled by Carette status
 top_genes <- function(pc, n) {
   o <- order(-abs(loadings[, pc]))[1:n]
-  tibble(gene        = rownames(loadings)[o],
-         loading     = round(loadings[o, pc], 3),
-         direction   = ifelse(loadings[o, pc] > 0, "up", "down"),
-         in_top50_DE = rownames(loadings)[o] %in% top_dge)
+  g <- rownames(loadings)[o]
+  tibble(gene    = g,
+         loading = round(loadings[o, pc], 3),
+         carette = factor(case_when(g %in% up ~ "Increased",
+                                    g %in% dn ~ "Decreased",
+                                    TRUE      ~ "Not reported"),
+                          levels = c("Increased", "Decreased", "Not reported")))
 }
 top_pc1 <- top_genes("PC1", 15)
 top_pc2 <- top_genes("PC2", 15)
 
-# Overlap of PC2's 50 top-loading genes with the top 50 DE genes, vs. chance
-overlap  <- intersect(top_genes("PC2", 50)$gene, top_dge)
-expected <- 50 * 50 / nrow(loadings)
-cat("PC2 top-50 overlap with top-50 DE genes:", length(overlap),
+# Overlap of PC2's 50 top-loading genes with Carette's reported genes, vs. chance
+overlap  <- intersect(top_genes("PC2", 50)$gene, carette)
+expected <- 50 * length(intersect(carette, rownames(loadings))) / nrow(loadings)
+cat("PC2 top-50 genes reported by Carette et al.:", length(overlap),
     "of 50 (expected by chance:", round(expected, 1), ")\n")
 
 write_csv(top_pc1, file.path(res_dir, "step1_top15_loadings_PC1.csv"))
 write_csv(top_pc2, file.path(res_dir, "step1_top15_loadings_PC2.csv"))
 
 # Bar charts of the 15 top-loading genes for each PC
+grn <- "#2F6A1F"
 plot_load <- function(df, title, subtitle) {
-  ggplot(df, aes(x = loading, y = reorder(gene, abs(loading)), fill = in_top50_DE)) +
-    geom_col(width = 0.7) +
+  ggplot(df, aes(x = loading, y = reorder(gene, abs(loading)), fill = carette)) +
+        geom_col(width = 0.7, show.legend = TRUE) +
     geom_vline(xintercept = 0, linewidth = 0.3) +
-    scale_fill_manual(values = c(`TRUE` = "#C2601F", `FALSE` = "grey70"),
-                      labels = c(`TRUE` = "In top 50 DE (T4 vs T10, 48 h)", `FALSE` = "Not in top 50 DE"),
-                      name = NULL) +
+    scale_fill_manual(values = c("Increased" = grn, "Decreased" = "#8FD07A",
+                                 "Not reported" = "grey70"),
+                      name = "Inhibitor vs. control, 48 h (Carette et al. 2018):",
+                      drop = FALSE) +
     labs(title = title, subtitle = subtitle, x = "Loading", y = NULL) +
     theme_minimal(base_size = 16) +
     theme(plot.title = element_text(face = "bold"),
           legend.position = "bottom", panel.grid.major.y = element_blank())
 }
-p_load <- plot_load(top_pc1, paste0("PC1 (", ve[1], "%): baseline vs. treated"),
-                    "DosR stress genes, up in both T4 and T10") +
-          plot_load(top_pc2, paste0("PC2 (", ve[2], "%): T4 vs. T10"),
-                    paste0("Drug response: ", length(overlap), "/50 also top 50 DE (~",
-                           round(expected, 1), " expected)")) +
+p_load <- plot_load(top_pc1, sprintf("PC1 (%.0f%%): 0 h vs. later (time in culture)", pca_bc$varexp[1]),
+                    "DosR stress genes, up in both inhibitor and control") +
+          plot_load(top_pc2, sprintf("PC2 (%.0f%%): inhibitor vs. control", pca_bc$varexp[2]),
+                    sprintf("Drug response: %d/50 reported by Carette et al. (~%.1f expected)",
+                            length(overlap), expected)) +
           plot_layout(guides = "collect") & theme(legend.position = "bottom")
 p_load
 ggsave(file.path(fig_dir, "step1_PC_loadings_top15.png"), p_load,
        width = 18, height = 7.5, dpi = 300, bg = "white")
+
 ```
 
-**Figure 1c.** The 15 genes with the largest loadings on PC1 and PC2 (batch-corrected data). Orange bars are among the 50 genes most changed between T4 and T10 at 48 h.
+**Figure 1d.** The 15 genes with the largest loadings on PC1 and PC2 (batch-corrected data). Bar color shows whether Carette et al. (2018) reported the gene as strongly changed between inhibitor (T4) and control (T10) at 48 h (|log2FC| > 1, P < 10⁻⁴): dark green for increased, light green for decreased, and grey for not reported. Of the 50 top-loading genes on PC2, 39 were reported by Carette et al. (2018), against about 4.7 expected by chance.
 
-PC1 was largely driven by DosR-regulon stress-response genes (e.g., *hspX*/Rv2031c, Rv2623, *tgs1*/Rv3130c), which increased in both T4 and T10 relative to baseline. However, the largest loading contribution was by RV0077c. Since the inactive control shows the same increase, PC1 reflects the response to time in culture (DosR responds to low oxygen), not the drug. PC2's top genes increased in T4 only, and `r length(overlap)` of its 50 top-loading genes were among the 50 most changed genes at 48 h (about `r round(expected, 1)` expected by chance), including the CsoR copper-responsive operon (Rv0967–Rv0969) highlighted by Young et al.
+PC1 was largely driven by DosR-regulon stress-response genes (e.g., *hspX*/Rv2031c, Rv2623, *tgs1*/Rv3130c), which increased in both T4 and T10 relative to baseline. However, the largest loading contribution was by Rv0077c. Since the inactive control shows the same increase, PC1 reflects the response to time in culture (DosR responds to low oxygen), not the drug. PC2's top genes increased in T4 only, and `r length(overlap)` of its 50 top-loading genes were among the 50 most changed genes at 48 h (about `r round(expected, 1)` expected by chance), including the CsoR copper-responsive operon (Rv0967–Rv0969) highlighted by Young et al.
 
-### 1.4 Heatmap of the 500 most variable genes
+
+```{r step1-loadings-3-5, fig.width = 16, fig.height = 7.5}
+
+# Extend loadings to PC1-PC5 (top_genes() reads this object)
+loadings <- pca_bc$pca$rotation[, 1:5]
+
+# Plot one PC: top 15 genes + overlap of its top 50 with Carette's genes
+plot_pc <- function(pc, label) {
+  i  <- as.integer(sub("PC", "", pc))
+  df <- top_genes(pc, 15)
+  ov <- length(intersect(top_genes(pc, 50)$gene, carette))
+  write_csv(df, file.path(res_dir, paste0("step1_top15_loadings_", pc, ".csv")))
+  plot_load(df, sprintf("%s (%.0f%%): %s", pc, pca_bc$varexp[i], label),
+            sprintf("%d/50 reported by Carette et al. (~%.1f expected)", ov, expected))
+}
+
+p_load345 <- plot_pc("PC3", "residual batch (exp9 DMSO)") +
+             plot_pc("PC4", "drug response vs. DosR") +
+             plot_pc("PC5", "minor structure") +
+             plot_layout(guides = "collect") & theme(legend.position = "bottom")
+p_load345
+ggsave(file.path(fig_dir, "step1_PC_loadings_top15_PC3-5.png"), p_load345,
+       width = 24, height = 7.5, dpi = 300, bg = "white")
+
+```
+
+**Figure 1e.** The 15 genes with the largest loadings on PC3–PC5 (batch-corrected data), colored by Carette et al. (2018) status as in Figure 1d.
+
+PC3 and PC5 were driven mostly by IS6110 transposase copies (e.g., Rv2167c, Rv2479c, Rv3185, Rv3380c), plus phage genes on PC5. These near-identical copies are prone to read multi-mapping, so we read these components as technical or residual batch variation (PC3 matches the exp9 DMSO offset). PC4 contrasted the strongest inhibitor-induced genes from Step 2 (Rv0076c, Rv0077c) and iniBA (Rv0341–Rv0342) against DosR regulon genes (Rv1733c–Rv1735c, Rv2626c–Rv2628). It therefore captures the balance between the drug response and the time-in-culture hypoxia response. The regulators identified in Step 3 did not rank among the top loadings, as expected, because PCA ranks genes by expression variance and not by their regulatory role.
+
+### 1.4 PCA trajectory plot
+
+To see how each treatment changes over time, we followed the group means of the batch-corrected PC scores from the 0 h DMSO baseline through 12, 24 and 48 h.
+
+```{r step1-trajectory, fig.width = 16, fig.height = 7.5}
+
+## data and labels
+sc <- pca_bc$scores
+sc$treatment <- factor(sc$treatment, levels = c("DMSO", "T4", "T10"))
+sc$time      <- factor(sc$time, levels = c("0hr", "12hr", "24hr", "48hr"))
+
+trt_lab  <- c(DMSO = "DMSO (0 h)", T4 = "Inhibitor", T10 = "Control")
+time_lab <- c("0hr" = "0h", "12hr" = "12h", "24hr" = "24h", "48hr" = "48h")
+xlab <- sprintf("PC1 (%.1f%%)", pca_bc$varexp[1])
+ylab <- sprintf("PC2 (%.1f%%)", pca_bc$varexp[2])
+
+## group means (+ 95% CI on PC2)
+ci95 <- function(x) qt(0.975, length(x) - 1) * sd(x) / sqrt(length(x))
+gm <- sc |>
+  group_by(treatment, time) |>
+  summarise(PC1 = mean(PC1), PC2_ci = ci95(PC2), PC2 = mean(PC2), .groups = "drop")
+
+## treated samples only (for panel c) -- must come after gm
+sc_tr <- filter(sc, treatment != "DMSO")
+gm_tr <- filter(gm, treatment != "DMSO")
+
+## paths: DMSO 0h -> 12h -> 24h -> 48h, one per drug
+path <- bind_rows(lapply(c("T4", "T10"), function(d)
+  gm |> filter(treatment %in% c("DMSO", d)) |> arrange(time) |> mutate(path = d)))
+path$path <- factor(path$path, levels = c("T4", "T10"))
+
+## shared scales + theme, so patchwork can merge the legends
+sc_col <- scale_color_manual(values = col_time, labels = time_lab, name = "Time", drop = FALSE)
+sc_shp <- scale_shape_manual(values = shp_trt, labels = trt_lab, name = "Treatment", drop = FALSE)
+sc_lty <- scale_linetype_manual(values = c(T4 = "solid", T10 = "dashed"),
+                                breaks = c("T4", "T10"),
+                                labels = trt_lab[c("T4", "T10")], name = "Path")
+th <- theme_bw(base_size = 18) +
+  theme(plot.title = element_text(size = 18), legend.position = "bottom",
+        legend.text = element_text(size = 16), legend.title = element_text(size = 17, face = "bold"))
+gd <- guides(color = guide_legend(override.aes = list(size = 5, shape = 16)),
+             shape = guide_legend(override.aes = list(size = 5)),
+             linetype = guide_legend(override.aes = list(linewidth = 1), keywidth = unit(3, "lines")))
+
+## (a) all samples
+p_a <- ggplot(sc, aes(PC1, PC2, color = time, shape = treatment)) +
+  geom_point(size = 3.2, alpha = 0.9) +
+  sc_col + sc_shp + sc_lty + gd +
+  labs(title = "Batch-corrected PCA", x = xlab, y = ylab) + th
+
+## (b) group-mean trajectories
+p_b <- ggplot() +
+  geom_point(data = sc, aes(PC1, PC2, color = time, shape = treatment), size = 1.8, alpha = 0.35) +
+  geom_path(data = path, aes(PC1, PC2, group = path, linetype = path), color = "grey30",
+            linewidth = 0.8, arrow = arrow(length = unit(0.14, "inches"), type = "closed")) +
+  geom_point(data = gm, aes(PC1, PC2, color = time, shape = treatment), size = 4.5) +
+  geom_text(data = gm, aes(PC1, PC2, label = time_lab[as.character(time)]), vjust = -1.1, size = 5) +
+  sc_col + sc_shp + sc_lty + gd +
+  labs(title = "Group means move from baseline over time",
+       x = paste0(xlab, ": time in culture"), y = paste0(ylab, ": drug response")) +
+  th + guides(linetype = "none", color = "none", shape = "none")
+
+## (c) PC2 over time, mean ± 95% CI
+p_c <- ggplot(sc_tr, aes(time, PC2, color = time, shape = treatment)) +
+  geom_point(position = position_jitter(width = 0.08, seed = 1619), size = 1.8, alpha = 0.35) +
+  geom_errorbar(data = gm_tr, aes(ymin = PC2 - PC2_ci, ymax = PC2 + PC2_ci),
+                width = 0.12, color = "grey30") +
+  geom_line(data = gm_tr, aes(group = treatment, linetype = treatment), color = "grey30", linewidth = 0.8) +
+  geom_point(data = gm_tr, size = 4.5) +
+  sc_col + sc_shp + sc_lty + gd +
+  scale_x_discrete(labels = time_lab) +
+  labs(title = "Inhibitor separates further on PC2", x = "Time", y = "PC2 score (mean, 95% CI)") +
+  th + guides(color = "none", shape = "none")
+
+## combine
+p_traj <- (p_a | p_b | p_c) +
+  plot_layout(widths = c(1, 1.1, 0.9), guides = "collect") +
+  plot_annotation(title = "The inhibitor effect grows from 12 to 48 h",
+                  subtitle = "Batch-corrected PCA; large points = group means, small points = samples",
+                  theme = theme(plot.title = element_text(face = "bold", size = 22),
+                                plot.subtitle = element_text(size = 16))) &
+  theme(legend.position = "bottom", legend.box = "horizontal")
+p_traj
+ggsave(file.path(fig_dir, "step1_PCA_trajectory.png"), p_traj,
+       width = 25, height = 7.5, dpi = 300, bg = "white")
+
+```
+
+**Figure 1f.** Both treatments moved away from baseline along PC1 (time in culture), but only the inhibitor kept climbing on PC2. The gap between inhibitor and control on PC2 widened from about 17 units at 12 h to about 32 at 48 h, with no overlap of the 95% CIs at any time point. This shows the drug-specific response grows over time.
+
+### 1.5 Heatmap of the 500 most variable genes
+
+To *complement* the PCA, we also clustered the samples hierarchically on the 500 most variable genes. 
 
 ```{r step1-heatmap-setup}
-# Column annotations and their colors
-ann <- data.frame(compound = meta$compound, time = meta$time,
-                  experiment = meta$experiment, row.names = meta$sample)
-ann_colors <- list(
-  compound   = c(DMSO = "grey60", T4 = "#D55E00", T10 = "#593010"),
-  time       = c("0h" = "#ecf5eb", "12h" = "#ade6a3", "24h" = "#359e23", "48h" = "#176b08"),
-  experiment = c(exp6 = "#cfa1c9", exp8 = "#a1abcf", exp9 = "#634f70"))
 
-# Heatmap of the 500 most variable genes (centered per gene), samples ordered by compound/time/experiment
+# Column annotations (colors come from step1_colors in step1-setup)
+ann <- data.frame(treatment = meta$treatment, time = meta$time,
+                  experiment = meta$experiment, row.names = meta$sample)
+
+# Heatmap of the 500 most variable genes (centered per gene), samples ordered by treatment/time/experiment
 make_heatmap <- function(m, title, file, shift_cm = 1) {
   top <- names(sort(apply(m, 1, var), decreasing = TRUE))[1:500]
   z   <- m[top, ] - rowMeans(m[top, ])
-  ord <- order(meta$compound, meta$time, meta$experiment)
-  p <- pheatmap(z[, ord], annotation_col = ann[ord, ], annotation_colors = ann_colors,
+  ord <- order(meta$treatment, meta$time, meta$experiment)
+  p <- pheatmap(z[, ord], annotation_col = ann[ord, ], annotation_colors = step1_colors,
                 cluster_cols = FALSE, cluster_rows = TRUE, clustering_method = "ward.D2",
                 show_rownames = FALSE, show_colnames = FALSE,
                 color = colorRampPalette(c("navy", "white", "firebrick"))(100),
                 breaks = seq(-3, 3, length.out = 101),
-                gaps_col = cumsum(table(meta$compound)),
+                gaps_col = cumsum(table(meta$treatment)),
                 main = title, silent = TRUE)              # build it, don't draw yet
   # Move the color-scale legend down so it does not overlap the annotation legend
   i <- which(p$gtable$layout$name == "legend")
@@ -336,27 +572,25 @@ make_heatmap <- function(m, title, file, shift_cm = 1) {
   png(file, width = 9, height = 9, units = "in", res = 300)
   grid.draw(p$gtable); dev.off()                          # save PNG
 }
+
 ```
 
 ```{r step1-heatmaps, fig.width = 9, fig.height = 9}
+
 make_heatmap(expr,    "Top 500 variable genes: raw log2CPM",
              file.path(fig_dir, "step1_heatmap_top500_raw.png"))
 make_heatmap(expr_bc, "Top 500 variable genes: batch-corrected log2CPM",
              file.path(fig_dir, "step1_heatmap_top500_corrected.png"))
+
 ```
 
-**Figure 1d–e.** The 500 most variable genes in the raw (top) and batch-corrected (bottom) data, centered per gene. Columns are ordered by compound, time and experiment.
+**Figure 1g–h.** The 500 most variable genes in the raw (top) and batch-corrected (bottom) data, centered per gene. Columns are ordered by treatment (DMSO, T4, T10), time and experiment.
 
 The raw data showed vertical stripes by experiment, indicating batch effects. In the corrected data, T4 samples changed steadily from 12 to 48 h, while T10 samples stayed largely unchanged across time points.
 
 ### 1.5 Hierarchical clustering
 
 ```{r step1-clustering, fig.width = 14, fig.height = 7}
-# Colors for the annotation bars under each dendrogram
-cols <- list(
-  compound   = c(DMSO = "grey60", T4 = "#C2601F", T10 = "#4E2C12"),
-  time       = c("0h" = "#EEF5EC", "12h" = "#BDE3A8", "24h" = "#5B9E3B", "48h" = "#2F6A1F"),
-  experiment = c(exp6 = "#C8A2C8", exp8 = "#A5ACD3", exp9 = "#5E4E6E"))
 
 # Ward clustering of samples on the 500 most variable genes; draws a dendrogram with annotation bars
 plot_dend <- function(m, title, k = 4, ymax = 190) {
@@ -366,12 +600,13 @@ plot_dend <- function(m, title, k = 4, ymax = 190) {
   dend <- as.dendrogram(hc) |>
     set("labels", rep("", nrow(X))) |>
     color_branches(k = k)
-  bars <- data.frame(compound   = cols$compound[as.character(meta$compound)],
-                     time       = cols$time[as.character(meta$time)],
-                     experiment = cols$experiment[as.character(meta$experiment)])
+  # Color bars use the shared step1_colors palette
+  bars <- data.frame(treatment  = col_trt[as.character(meta$treatment)],
+                     time       = col_time[as.character(meta$time)],
+                     experiment = col_exp[as.character(meta$experiment)])
   par(mar = c(8, 6, 3, 1))
   plot(dend, main = title, ylab = "Height", ylim = c(0, ymax), yaxt = "n")
-  axis(2, at = c(0, 50, 100, 150, 190), las = 1)
+  axis(2, at = unique(c(seq(0, ymax, by = 50), ymax)), las = 1)
   colored_bars(colors = bars, dend = dend, rowLabels = colnames(bars),
                y_shift = -0.04 * ymax, y_scale = 0.15 * ymax, cex.rowLabels = 0.9)
   invisible(cutree(hc, k = k))                              # cluster assignments (k = 4)
@@ -396,15 +631,23 @@ dev.off()
 
 # How the four clusters line up with batch and biology
 table(cluster = grp$raw, experiment = meta$experiment)
-table(cluster = grp$bc,  compound   = meta$compound)
+table(cluster = grp$bc,  treatment  = meta$treatment)
 table(cluster = grp$bc,  experiment = meta$experiment)
+
 ```
 
-**Figure 1f.** Ward hierarchical clustering of the 69 samples on the 500 most variable genes, raw (left) and batch-corrected (right). Colored bars show compound, time and experiment.
+**Figure 1i.** Ward hierarchical clustering of the 69 samples on the 500 most variable genes, raw (left) and batch-corrected (right). Colored bars show treatment, time and experiment.
 
 In the raw data, clusters were defined by experiment (one cluster contained only exp9 samples). After correction, the four clusters followed biology: all 27 T10 samples together, the DMSO baselines, and two T4 clusters (18 and 9 samples), with experiments evenly mixed. The three exp6 DMSO samples grouped with T10, so the 0 h baselines are not fully consistent across experiments; this is one reason Step 2 compares the inhibitor with the time-matched control rather than with baseline.
 
 **Step 1 summary:** experimental batch dominated the raw data and was removed by the authors' correction. After correction, the largest source of variation was time in culture (shared by inhibitor and control), followed by the drug effect, which grew from 12 to 48 h.
+
+```{r}
+
+meta <- meta_group   # restore the group's labels for Step 2
+
+```
+
 
 ## Step 2. Differential expression
 
@@ -1332,9 +1575,9 @@ Figure 4a: Custom UCSC genome track showing Rv0077c, its neighbor and suggested 
 
 Additionally, the same five TFs consistently ranked highest in weighted outdegree across all six networks. Although gene expression data can modify inferred regulatory interactions, the use of identical ChIP-seq and protein–protein interaction priors across networks may contribute to similarities in network structure and global edge weight distributions for PANDA network inference.
 
-**Comparison with the original study.** Comparison with the original study. Our results agree with Young et al. (2021), who built PANDA networks from the same dataset, in several ways. Lsr2 (Rv3597c) and Rv1985c are among their ten TFs with the largest change in targeting, and in both analyses their targeting decreased with the inhibitor. More generally, nine of their top ten TFs lost targeting, consistent with three of our four significant TFs. CysB (Rv2282c) appears among their most differentially targeted genes. At the pathway level, both studies find decreased oxidative phosphorylation and increased mycobactin synthesis. Because we analyzed each time point separately, our results also add timing. Oxidative phosphorylation and mycolic acid changes are already present by 12h, whereas mycobactin up-regulation and TF rewiring are detectable only at 48h, the time point at which the original study measured increased mycobactin. We identified fewer significant TFs, which likely reflects differences in statistical testing and network construction. Young et al. assessed significance with gene-label permutations and paired edge-level t-tests, neither of which accounts for variation between biological replicates. Our LIONESS-based approach instead estimates one network per sample, so limma tests whether differential targeting exceeds between-sample variability. Under this stricter test, Lsr2 and Rv1985c remain significant, which strengthens their result. The designs also differ insofar as Young et al. pooled samples across time points; our equivalent time-averaged contrast found no significant TF. Their networks also included all 3,974 genes, whereas ours were restricted to the 2,501 genes in the ChIP-seq prior.
+**Comparison with the original study.** Our results agree with Young et al. (2021), who built PANDA networks from the same dataset, in several ways. Lsr2 (Rv3597c) and Rv1985c are among their ten TFs with the largest change in targeting, and in both analyses their targeting decreased with the inhibitor. More generally, nine of their top ten TFs lost targeting, consistent with three of our four significant TFs. CysB (Rv2282c) appears among their most differentially targeted genes. At the pathway level, both studies find decreased oxidative phosphorylation and increased mycobactin synthesis. Because we analyzed each time point separately, our results also add timing. Oxidative phosphorylation and mycolic acid changes are already present by 12h, whereas mycobactin up-regulation and TF rewiring are detectable only at 48h, the time point at which the original study measured increased mycobactin. We identified fewer significant TFs, which likely reflects differences in statistical testing and network construction. Young et al. assessed significance with gene-label permutations and paired edge-level t-tests, neither of which accounts for variation between biological replicates. Our LIONESS-based approach instead estimates one network per sample, so limma tests whether differential targeting exceeds between-sample variability. Under this stricter test, Lsr2 and Rv1985c remain significant, which strengthens their result. The designs also differ insofar as Young et al. pooled samples across time points; our equivalent time-averaged contrast found no significant TF. Their networks also included all 3,974 genes, whereas ours were restricted to the 2,501 genes in the ChIP-seq prior.
 
-**Comparison with expression results.** At the pathway level, network-based and expression-based enrichment results showed substantial concordance. Pathway enrichment scores for each of the four significant TFs were strongly correlated with expression-based enrichment scores at 48h, with ribosome and oxidative phosphorylation significantly enriched in both analyses. However, the network analysis also identified additional pathways, particularly catabolic pathways such as valine, leucine and isoleucine degradation, that did not reach statistical significance in the expression-based analysis. These differences suggest that regulatory network analysis may provide complementary insights into the biological response to kinase inhibition. At the gene level, three of the four TFs showed substantial overlap between their most differentially targeted genes and DE genes: 57–89% of their top 100 differentially targeted genes were DE at 48h, compared with a background proportion (expected value) of 36%. However, the expression-based and network-based GSEA were performed using different gene universes (3,974 versus 2,501 genes). Differences in pathway enrichment may therefore partly reflect differences in gene coverage rather than distinct biological information captured by the two approaches. Rv2282c showed the opposite targeting of the other three TFs, but it should be interpreted with caution. It has no binding sites in the ChIP-seq prior, so its edges come mainly from protein interactions and co-expression.
+**Concordance of network and expression analyses.** At the pathway level, network-based and expression-based enrichment results showed substantial concordance. Pathway enrichment scores for each of the four significant TFs were strongly correlated with expression-based enrichment scores at 48h, with ribosome and oxidative phosphorylation significantly enriched in both analyses. However, the network analysis also identified additional pathways, particularly catabolic pathways such as valine, leucine and isoleucine degradation, that did not reach statistical significance in the expression-based analysis. These differences suggest that regulatory network analysis may provide complementary insights into the biological response to kinase inhibition. At the gene level, three of the four TFs showed substantial overlap between their most differentially targeted genes and DE genes: 57–89% of their top 100 differentially targeted genes were DE at 48h, compared with a background proportion (expected value) of 36%. However, the expression-based and network-based GSEA were performed using different gene universes (3,974 versus 2,501 genes). Differences in pathway enrichment may therefore partly reflect differences in gene coverage rather than distinct biological information captured by the two approaches. Rv2282c showed the opposite targeting of the other three TFs, but it should be interpreted with caution. It has no binding sites in the ChIP-seq prior, so its edges come mainly from protein interactions and co-expression.
 
 **Biological interpretation.** The pathway results suggest a potential shift in regulatory targeting away from growth-associated processes and towards catabolism. Rv1985c, Rv3597c (Lsr2) and Rv2359 showed decreased targeting of genes involved in ribosome function, oxidative phosphorylation, mycolic acid biosynthesis and ABC transport, alongside increased targeting of genes involved in amino acid degradation and other catabolic pathways. This pattern is consistent with the established roles of PknA and PknB in bacterial growth, cell division and cell-envelope homeostasis (Carette et al., 2018). In particular, Lsr2 is a global transcriptional regulator that is phosphorylated by PknB, which reduces its DNA binding (Alqaseer et al., 2019). This provides a potential link between kinase inhibition and the observed changes in Lsr2 targeting. However, because PANDA targeting reflects the co-expression of a TF's targets rather than direct DNA binding, the direction of this change cannot be compared directly with binding measurements.
 
@@ -1356,7 +1599,6 @@ Additionally, the same five TFs consistently ranked highest in weighted outdegre
 - **Use raw counts** with `voom` or DESeq2, and account for replicate correlation in the network tests.
 - **Broaden annotation** with GO terms from Mtb-specific resources (e.g., Mycobrowser or QuickGO) so that up-regulated genes are better characterized.
 - **Validate experimentally** the roles of Lsr2 and Rv1985c, for example with knockout or knockdown strains treated with the inhibitor, or ChIP-seq after inhibition.
-- **Integrate phosphorylation data** Because PknA/PknB act by phosphorylating TFs, combining the phosphoproteomic data from this experiment (Carette et al., 2018) with the network could detect early changes in TF activity that occur before their target genes change expression.
 
 # References
 

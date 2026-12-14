@@ -1,16 +1,16 @@
-gene,loading,direction,in_top50_DE
-Rv1057,0.09,up,TRUE
-Rv0077c,0.08,up,TRUE
-Rv3161c,0.075,up,TRUE
-Rv0841,0.065,up,TRUE
-Rv3160c,0.062,up,FALSE
-Rv3861,0.062,up,TRUE
-Rv0440,-0.057,down,FALSE
-Rv000X2,0.057,up,TRUE
-Rv0967,0.057,up,TRUE
-Rv2031c,-0.056,down,FALSE
-Rv0969,0.056,up,TRUE
-Rv0847,0.055,up,TRUE
-Rv000X1,0.054,up,TRUE
-Rv3862c,0.054,up,TRUE
-Rv3173c,0.054,up,FALSE
+gene,loading,carette
+Rv1057,0.09,Increased
+Rv0077c,0.08,Increased
+Rv3161c,0.075,Increased
+Rv0841,0.065,Increased
+Rv3160c,0.062,Increased
+Rv3861,0.062,Increased
+Rv0440,-0.057,Not reported
+Rv000X2,0.057,Increased
+Rv0967,0.057,Increased
+Rv2031c,-0.056,Not reported
+Rv0969,0.056,Increased
+Rv0847,0.055,Increased
+Rv000X1,0.054,Increased
+Rv3862c,0.054,Increased
+Rv3173c,0.054,Not reported
